@@ -110,7 +110,7 @@ Permissions are enforced in server-side route handlers and protected page loader
 - `PATCH /api/activities/:id` (Admin/Manager or assigned Sales)
 - `GET|POST /api/users` (Admin)
 - `PATCH /api/users/:id` (Admin or own profile)
-- `POST /api/users/:id/avatar` (own profile only)
+- `POST|DELETE /api/users/:id/avatar` (own profile only)
 - `PATCH /api/users/:id/password` (own profile only)
 - `GET /api/dashboard/summary`
 
