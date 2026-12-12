@@ -14,6 +14,7 @@ export default async function DashboardLayout({ children }: Readonly<{ children:
       <nav className="mt-3 space-y-1">
         <Link href="/dashboard" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Overview</Link>
         <Link href="/dashboard/activities" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Visit activities</Link>
+        <Link href="/dashboard/entities" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Entities</Link>
         <Link href="/dashboard/profile" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">My profile</Link>
         {session.user.role === "ADMIN" && <Link href="/dashboard/users" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">User management</Link>}
       </nav>
