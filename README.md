@@ -1,43 +1,66 @@
 # Visit Flow
 
-Prototype full-stack manajemen rencana dan aktivitas kunjungan untuk kebutuhan tes rekrutmen Software Developer.
+Prototype full-stack manajemen rencana dan aktivitas kunjungan untuk tes rekrutmen Software Developer. Seluruh data demo bersifat fiktif dan tidak terhubung dengan sistem internal Mabel.
 
 ## Tech stack
 
-- Next.js App Router, React, TypeScript
-- Tailwind CSS v4 and shadcn/ui
+- Next.js 15 App Router, React 19, TypeScript
+- Tailwind CSS v4 with shadcn/ui configuration and Lucide icons
 - Supabase PostgreSQL and Supabase Storage
 - Prisma ORM
-- Auth.js Credentials with JWT sessions
-- Zod, React Hook Form, TanStack Query
-- Vitest
+- Auth.js v5 Credentials with JWT sessions and bcrypt password hashing
+- Zod validation and Vitest
 
 ## Requirements
 
 - Node.js 20.9+
 - npm
 - Supabase project with PostgreSQL
-- Supabase Storage bucket named `profile-avatars` (public bucket for avatar image URLs)
+- Supabase Storage bucket named `profile-avatars`
 - Environment variables copied from `.env.example`
 
-## Setup
+## Local setup
+
+1. Clone this repository and install packages:
+
+   ```bash
+   npm install
+   ```
+
+2. Configure your Supabase database connection in `.env`. Use the Session Pooler URL for `DATABASE_URL` and the direct connection for `DIRECT_URL`. Generate an Auth.js secret with:
+
+   ```bash
+   npx auth secret
+   ```
+
+3. Create the public avatar bucket by running the SQL in `supabase/setup-storage.sql` in Supabase SQL Editor. Public read access is intentional for profile photos; uploads are performed through a server route after session validation. Never expose `SUPABASE_SECRET_KEY` in browser code or commit `.env`.
+
+4. Apply the committed Prisma migration and seed fictional demo data:
+
+   ```bash
+   npx prisma generate
+   npx prisma migrate deploy
+   npm run db:seed
+   ```
+
+5. Start the application:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open http://localhost:3000.
+
+### shadcn/ui
+
+The repository includes shadcn configuration at `components.json`. To add or regenerate shadcn components in your local working copy, use the setup commands requested for this project:
 
 ```bash
-npm install
 npx skills add shadcn/ui
 npx shadcn@latest init --preset b5X7wQHi30 --template next --pointer
 ```
 
-Then configure `.env` using your Supabase project values. Never commit `.env` or expose `SUPABASE_SECRET_KEY` to browser code.
-
-```bash
-npx prisma generate
-npx prisma migrate dev --name init
-npm run db:seed
-npm run dev
-```
-
-Open http://localhost:3000.
+Review the generated changes before committing them because the app already contains its own Tailwind styling.
 
 ## Demo accounts
 
@@ -53,38 +76,68 @@ After running the seed, use password `VisitFlowDemo!2026` with these accounts:
 | Sales | sales4@visitflow.demo |
 | Sales | sales5@visitflow.demo |
 
-Change demo passwords before any public deployment. The seed creates fictional entities and visit activity records only.
+Change demo passwords before any public deployment. Seeded users and entities are fictional.
 
-## Roles
+## Roles and permissions
 
-- **ADMIN**: manage users and roles, entities, and all activities.
-- **MANAGER**: view and manage activities, assign visits to active Sales accounts; cannot manage users.
-- **SALES**: view and update only activities assigned to their account; can edit their own profile.
+- **ADMIN**: manage user accounts and roles, manage entity master data, view and update all visit activities.
+- **MANAGER**: view and manage all visit activities, create plans and assign them to active Sales accounts; cannot manage users or master entities.
+- **SALES**: view and update only activities assigned to their account; update their own profile, avatar, and password.
 
-Role checks are enforced in server-side handlers and page loaders. Client-side visibility is not treated as authorization.
+Permissions are enforced in server-side route handlers and protected page loaders. Hiding a button in the UI is not treated as authorization. Inactive users are rejected by refreshed JWT identity checks.
+
+## Features
+
+- Protected login; public registration is disabled.
+- Role-aware dashboard and summary cards.
+- Entity directory with B2G/B2B segment and historical fallback in the entity API.
+- Admin entity creation and activation/deactivation.
+- Visit planning assigned to an existing active Sales account (never free-text).
+- Activity search, segment/status filters, inclusive date range, and pagination.
+- Sales visibility restricted to assigned activities; Sales can update their own visit status.
+- Admin account creation, role changes, activation/deactivation, and self-lockout protection.
+- Own profile name/email update, password change, and Supabase Storage avatar upload (JPG/PNG/WebP, max 2 MB).
+- Soft deactivation instead of deleting users or entities referenced by historical activity.
 
 ## API overview
 
 - `GET /api/health`
 - `GET /api/entities`
+- `POST /api/entities` (Admin)
+- `PATCH /api/entities/:id` (Admin)
 - `GET /api/activities` (search, segment, status, inclusive date range, pagination)
-- `POST /api/activities`
-- `PATCH /api/activities/:id`
+- `POST /api/activities` (Admin/Manager)
+- `PATCH /api/activities/:id` (Admin/Manager or assigned Sales)
 - `GET|POST /api/users` (Admin)
-- `PATCH /api/users/:id`
+- `PATCH /api/users/:id` (Admin or own profile)
 - `POST /api/users/:id/avatar` (own profile only)
+- `PATCH /api/users/:id/password` (own profile only)
 - `GET /api/dashboard/summary`
 
-All protected endpoints require an authenticated session.
+All endpoints except `GET /api/health` and Auth.js handlers require an active authenticated session.
 
-## Current implementation status
+## Tests and quality checks
 
-This repository is being developed in phases. Some screens and API capabilities are still in progress. Do not treat the current branch as a completed assessment submission until build, tests, Supabase integration, and end-to-end role checks have been run.
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+GitHub Actions runs the same checks on pushes to `main` and `feat/**` branches and on pull requests to `main`.
+
+## Limitations
+
+- No password reset email flow or public registration; account creation is Admin-managed.
+- Avatar bucket is public-read by design. Do not upload sensitive images.
+- No external CRM, maps, email, or notification integration.
+- Run the checks above and configure a real Supabase project before treating the prototype as production-ready.
 
 ## AI usage disclosure
 
-AI is used as an implementation assistant for planning, scaffolding, coding, test drafting, and documentation. The final disclosure should be reviewed and updated to accurately describe the actual assistance used before submission.
+AI assistance was used extensively for requirements analysis, architecture, code scaffolding and implementation, validation, test drafting, and documentation. Approximate AI contribution to the initial implementation: **90%**. Human review, Supabase configuration, local verification, and final assessment decisions remain the developer's responsibility. Update this statement if the actual workflow differs.
 
 ## Assessment data
 
-All seeded names, organizations, accounts, and visit records are fictional and are not related to Mabel's internal systems.
+All seeded users, organizations, and visit records are fictional. No internal MabelHub data, credentials, APIs, or resources are used.
