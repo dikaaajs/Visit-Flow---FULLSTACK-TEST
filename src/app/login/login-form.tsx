@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function LoginForm() {
   const [error, setError] = useState("");
@@ -33,10 +35,10 @@ export function LoginForm() {
       <h1 className="mt-2 text-3xl font-bold tracking-tight">Sign in to your account</h1>
       <p className="mt-2 text-sm leading-6 text-slate-500">Access is provided by your administrator. Public registration is disabled.</p>
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-        <label className="block text-sm font-medium text-slate-700">Email<input name="email" type="email" autoComplete="email" placeholder="you@company.com" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" required /></label>
-        <label className="block text-sm font-medium text-slate-700">Password<input name="password" type="password" autoComplete="current-password" placeholder="Enter your password" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" required /></label>
+        <label className="block text-sm font-medium text-slate-700">Email<Input name="email" type="email" autoComplete="email" placeholder="you@company.com" className="mt-2" required /></label>
+        <label className="block text-sm font-medium text-slate-700">Password<Input name="password" type="password" autoComplete="current-password" placeholder="Enter your password" className="mt-2" required /></label>
         {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <button disabled={loading} className="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60">{loading ? "Signing in..." : "Sign in"}</button>
+        <Button type="submit" disabled={loading} className="h-12 w-full">{loading ? "Signing in..." : "Sign in"}</Button>
       </form>
       <p className="mt-6 text-center text-xs text-slate-400"><Link href="/" className="hover:text-blue-600">Back to home</Link></p>
     </div>
