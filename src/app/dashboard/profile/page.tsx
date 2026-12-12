@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
   const session = await auth();
-  if (!session?.user) redirect("/login");
+  if (!session?.user || !session.user.id) redirect("/login");
   return <div className="mx-auto max-w-3xl">
     <p className="text-sm font-medium text-blue-600">ACCOUNT SETTINGS</p>
     <h1 className="mt-2 text-3xl font-bold tracking-tight">My profile</h1>
