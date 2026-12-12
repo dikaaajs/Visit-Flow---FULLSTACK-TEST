@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ActivitiesPage() {
   const session = await auth();
-  if (!session?.user) redirect("/login");
+  if (!session?.user || !session.user.id) redirect("/login");
   const where = session.user.role === "SALES" ? { assignedToId: session.user.id } : {};
   const activities = await prisma.activity.findMany({
     where, include: { entity:true, assignedTo:{select:{id:true,name:true,email:true,image:true}} },
