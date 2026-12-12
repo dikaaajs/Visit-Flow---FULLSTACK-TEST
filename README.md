@@ -13,7 +13,7 @@ Prototype full-stack manajemen rencana dan aktivitas kunjungan untuk tes rekrutm
 
 ## Requirements
 
-- Node.js 20.9+
+- Node.js 20.19+
 - npm
 - Supabase project with PostgreSQL
 - Supabase Storage bucket named `profile-avatars`
