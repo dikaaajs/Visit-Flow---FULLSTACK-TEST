@@ -4,7 +4,7 @@ Prototype full-stack manajemen rencana dan aktivitas kunjungan untuk tes rekrutm
 
 ## Tech stack
 
-- Next.js 15 App Router, React 19, TypeScript
+- Next.js 16 App Router, React 19.2, TypeScript
 - Tailwind CSS v4 with shadcn/ui configuration and Lucide icons
 - Supabase PostgreSQL and Supabase Storage
 - Prisma ORM
