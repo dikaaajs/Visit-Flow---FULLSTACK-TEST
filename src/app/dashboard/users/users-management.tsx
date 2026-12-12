@@ -14,12 +14,12 @@ export function UsersManagement({initialUsers}:{initialUsers:UserRow[]}) {
   const visible=useMemo(()=>users.filter(user=>`${user.name} ${user.email}`.toLowerCase().includes(search.toLowerCase())),[users,search]);
 
   async function createUser(event:React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();setBusy(true);setError("");setMessage("");
-    const form=new FormData(event.currentTarget);
+    event.preventDefault();const formElement=event.currentTarget;setBusy(true);setError("");setMessage("");
+    const form=new FormData(formElement);
     const response=await fetch("/api/users",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:form.get("name"),email:form.get("email"),password:form.get("password"),role:form.get("role")})});
     const result=await response.json();setBusy(false);
     if(!response.ok){setError(result.message??"Unable to create account.");return;}
-    setUsers(current=>[result.data,...current]);setMessage("Account created.");setShowCreate(false);event.currentTarget.reset();
+    setUsers(current=>[result.data,...current]);setMessage("Account created.");setShowCreate(false);formElement.reset();
   }
   async function updateUser(user:UserRow,patch:Partial<Pick<UserRow,"role"|"isActive">>) {
     setBusy(true);setError("");setMessage("");
