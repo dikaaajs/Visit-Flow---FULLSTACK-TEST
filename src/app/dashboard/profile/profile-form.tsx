@@ -33,6 +33,13 @@ export function ProfileForm({ user }: { user:Profile }) {
     if(!response.ok){setError(result.message??"Unable to upload photo.");return;}
     setImage(result.data.image);setMessage("Profile photo updated.");router.refresh();
   }
+  async function removeAvatar() {
+    setBusy(true);setError("");setMessage("");
+    const response=await fetch(`/api/users/${user.id}/avatar`,{method:"DELETE"});
+    const result=await response.json();setBusy(false);
+    if(!response.ok){setError(result.message??"Unable to remove photo.");return;}
+    setImage(null);setMessage("Profile photo removed.");router.refresh();
+  }
   async function changePassword(event:React.FormEvent<HTMLFormElement>) {
     event.preventDefault();setBusy(true);setError("");setMessage("");
     const response=await fetch(`/api/users/${user.id}/password`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({currentPassword,newPassword})});
@@ -45,7 +52,7 @@ export function ProfileForm({ user }: { user:Profile }) {
       <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-full bg-blue-50 text-2xl font-bold text-blue-700">
         {image?<Image src={image} alt="Profile photo" width={80} height={80} unoptimized className="h-full w-full object-cover"/>:name.slice(0,1).toUpperCase()}
       </div>
-      <div><h2 className="font-semibold">Profile photo</h2><p className="mt-1 text-sm text-slate-500">JPG, PNG, or WebP. Maximum 2 MB.</p><input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={event=>void uploadAvatar(event.target.files?.[0])}/><button type="button" disabled={busy} onClick={()=>fileRef.current?.click()} className="mt-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50">Upload photo</button></div>
+      <div><h2 className="font-semibold">Profile photo</h2><p className="mt-1 text-sm text-slate-500">JPG, PNG, or WebP. Maximum 2 MB.</p><input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={event=>void uploadAvatar(event.target.files?.[0])}/><div className="mt-3 flex gap-2"><button type="button" disabled={busy} onClick={()=>fileRef.current?.click()} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50">Upload photo</button>{image&&<button type="button" disabled={busy} onClick={()=>void removeAvatar()} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Remove</button>}</div></div>
     </section>
     <form onSubmit={saveProfile} className="space-y-4 border-t border-slate-100 pt-7">
       <h2 className="font-semibold">Personal information</h2>
