@@ -21,10 +21,14 @@ export async function POST(request: NextRequest, context: Context) {
   const user = await prisma.user.findUnique({ where: { id }, select: { imagePath: true } });
   if (!user) return NextResponse.json({ message: "User not found" }, { status: 404 });
   const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const isJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isPng = bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
+  const isWebp = bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
+  if (!(isJpeg || isPng || isWebp)) return NextResponse.json({ message: "The uploaded file is not a valid supported image." }, { status: 400 });
   const path = `avatars/${id}/${randomUUID()}.${extension}`;
   const supabase = createSupabaseAdminClient();
   const bucket = "profile-avatars";
-  const bytes = Buffer.from(await file.arrayBuffer());
   const { error: uploadError } = await supabase.storage.from(bucket).upload(path, bytes, { contentType: file.type, upsert: false });
   if (uploadError) return NextResponse.json({ message: "Unable to upload avatar" }, { status: 500 });
   const { data } = supabase.storage.from(bucket).getPublicUrl(path);
