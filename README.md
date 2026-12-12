@@ -127,6 +127,10 @@ npm run build
 
 GitHub Actions runs the same checks on pushes to `main` and `feat/**` branches and on pull requests to `main`.
 
+## Dependency audit
+
+The latest CI audit reports four high-severity advisories in the Prisma 6 CLI development-tool dependency tree. The automated fix requires a Prisma 7 major migration, so it was not applied blindly because that changes the Prisma client and database configuration. The Prisma CLI is a development dependency; re-check the audit and plan the Prisma 7 migration before production use.
+
 ## Limitations
 
 - No password reset email flow or public registration; account creation is Admin-managed.
