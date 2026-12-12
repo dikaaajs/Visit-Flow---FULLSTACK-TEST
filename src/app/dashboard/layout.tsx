@@ -2,6 +2,8 @@ import { auth, signOut } from "../../../auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const session = await auth();
   if (!session?.user) redirect("/login");
@@ -10,9 +12,10 @@ export default async function DashboardLayout({ children }: Readonly<{ children:
       <Link href="/" className="text-xl font-bold">visit<span className="text-blue-600">flow</span></Link>
       <p className="mt-8 text-xs font-semibold uppercase tracking-wider text-slate-400">Workspace</p>
       <nav className="mt-3 space-y-1">
-        <Link href="/dashboard" className="block rounded-xl bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-700">Overview</Link>
-        <Link href="/dashboard/activities" className="block rounded-xl px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50">Visit activities</Link>
-        {session.user.role === "ADMIN" && <Link href="/dashboard/users" className="block rounded-xl px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50">User management</Link>}
+        <Link href="/dashboard" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Overview</Link>
+        <Link href="/dashboard/activities" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Visit activities</Link>
+        <Link href="/dashboard/profile" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">My profile</Link>
+        {session.user.role === "ADMIN" && <Link href="/dashboard/users" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">User management</Link>}
       </nav>
       <div className="mt-8 border-t border-slate-100 pt-5">
         <p className="text-sm font-semibold">{session.user.name}</p><p className="mt-1 text-xs text-slate-500">{session.user.role}</p>
