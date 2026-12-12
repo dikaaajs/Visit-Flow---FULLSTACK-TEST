@@ -12,8 +12,10 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const search = params.get("search")?.trim();
   const role = params.get("role");
-  const page = Math.max(1, Number(params.get("page") || 1));
-  const pageSize = Math.min(100, Math.max(1, Number(params.get("pageSize") || 10)));
+  const requestedPage = Number(params.get("page") || 1);
+  const requestedPageSize = Number(params.get("pageSize") || 10);
+  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const pageSize = Number.isInteger(requestedPageSize) ? Math.min(100, Math.max(1, requestedPageSize)) : 10;
   if (role && !["ADMIN", "MANAGER", "SALES"].includes(role)) return NextResponse.json({ message: "Invalid role" }, { status: 400 });
   const where = { ...(role ? { role: role as "ADMIN" | "MANAGER" | "SALES" } : {}), ...(search ? { OR: [{ name: { contains: search, mode: "insensitive" as const } }, { email: { contains: search, mode: "insensitive" as const } }] } : {}) };
   const [data,total] = await Promise.all([
