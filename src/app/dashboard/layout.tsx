@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const session = await auth();
-  if (!session?.user) redirect("/login");
+  if (!session?.user || !session.user.id) redirect("/login");
   return <div className="min-h-screen md:flex">
     <aside className="w-full border-b border-slate-200 bg-white p-5 md:min-h-screen md:w-64 md:border-b-0 md:border-r">
       <Link href="/" className="text-xl font-bold">visit<span className="text-blue-600">flow</span></Link>
