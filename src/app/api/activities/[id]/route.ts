@@ -7,7 +7,7 @@ type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: NextRequest, context: Context) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  if (!session?.user || !session.user.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   const { id } = await context.params;
   const activity = await prisma.activity.findUnique({ where: { id }, select: { id: true, assignedToId: true, status: true } });
   if (!activity) return NextResponse.json({ message: "Activity not found" }, { status: 404 });
