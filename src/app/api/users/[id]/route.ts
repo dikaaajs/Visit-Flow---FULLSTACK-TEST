@@ -12,8 +12,9 @@ export async function PATCH(request: NextRequest, context: Context) {
   const { id } = await context.params;
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ message: "Invalid body" }, { status: 400 });
-  if (id === session.user.id && !canManageUsers(session.user.role)) {
-    const parsed = profileUpdateSchema.safeParse(body);
+
+  if (id === session.user.id && ("name" in body || "email" in body)) {
+    const parsed = profileUpdateSchema.safeParse({ name: body.name, email: body.email });
     if (!parsed.success) return NextResponse.json({ message: "Invalid profile", errors: parsed.error.flatten() }, { status: 400 });
     const email = parsed.data.email.toLowerCase();
     const existing = await prisma.user.findFirst({ where: { email, NOT: { id } } });
@@ -21,6 +22,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     const user = await prisma.user.update({ where: { id }, data: { name: parsed.data.name, email }, select: { id:true,name:true,email:true,role:true,image:true,isActive:true } });
     return NextResponse.json({ data: user });
   }
+
   if (!canManageUsers(session.user.role)) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   const target = await prisma.user.findUnique({ where: { id } });
   if (!target) return NextResponse.json({ message: "User not found" }, { status: 404 });
