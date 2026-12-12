@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const session = await auth();
-  if (!session?.user) return null;
+  if (!session?.user || !session.user.id) return null;
   const where = session.user.role === "SALES" ? { assignedToId: session.user.id } : {};
   const [total, visited, pending, upcoming] = await Promise.all([
     prisma.activity.count({ where }), prisma.activity.count({ where: { ...where, status: "VISITED" } }),
