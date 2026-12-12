@@ -13,8 +13,10 @@ export async function GET(request: NextRequest) {
   const status = params.get("status");
   const start = params.get("startDate");
   const end = params.get("endDate");
-  const page = Math.max(1, Number(params.get("page") || 1));
-  const pageSize = Math.min(100, Math.max(1, Number(params.get("pageSize") || 10)));
+  const requestedPage = Number(params.get("page") || 1);
+  const requestedPageSize = Number(params.get("pageSize") || 10);
+  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const pageSize = Number.isInteger(requestedPageSize) ? Math.min(100, Math.max(1, requestedPageSize)) : 10;
   if (segment && !["B2G", "B2B"].includes(segment)) return NextResponse.json({ message: "Invalid segment" }, { status: 400 });
   if (status && !["VISITED", "NOT_VISITED"].includes(status)) return NextResponse.json({ message: "Invalid status" }, { status: 400 });
   const startDate = start ? new Date(start) : undefined;
