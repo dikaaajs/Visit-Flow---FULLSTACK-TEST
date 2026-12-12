@@ -20,6 +20,9 @@ export async function PATCH(request: NextRequest, context: Context) {
   if (!canUpdateActivity(session.user.role, session.user.id, activity.assignedToId)) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   const parsed = updateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: "Invalid activity update", errors: parsed.error.flatten() }, { status: 400 });
+  if (session.user.role === "SALES" && (parsed.data.assignedToId !== undefined || parsed.data.notes !== undefined)) {
+    return NextResponse.json({ message: "Sales can only update the visit status." }, { status: 403 });
+  }
   if (parsed.data.assignedToId && !canManageActivities(session.user.role)) {
     return NextResponse.json({ message: "Only Admin or Manager can assign visits." }, { status: 403 });
   }
