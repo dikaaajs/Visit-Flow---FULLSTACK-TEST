@@ -3,7 +3,7 @@ import { z } from "zod";
 export const activityCreateSchema = z.object({
   entityId: z.string().min(1, "Entity wajib dipilih."),
   assignedToId: z.string().min(1, "Sales wajib ditugaskan."),
-  visitDate: z.coerce.date(),
+  visitDate: z.preprocess(value => value === null || value === "" ? undefined : value, z.coerce.date()),
   notes: z.string().max(1000).optional(),
 });
 
