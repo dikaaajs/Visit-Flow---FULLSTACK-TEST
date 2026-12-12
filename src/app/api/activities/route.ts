@@ -6,7 +6,7 @@ import { canManageActivities } from "@/lib/permissions";
 
 export async function GET(request: NextRequest) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  if (!session?.user || !session.user.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   const params = request.nextUrl.searchParams;
   const search = params.get("search")?.trim();
   const segment = params.get("segment");
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  if (!session?.user || !session.user.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   if (!canManageActivities(session.user.role)) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   const body = await request.json().catch(() => null);
   const parsed = activityCreateSchema.safeParse(body);
