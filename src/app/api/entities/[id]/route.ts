@@ -8,7 +8,7 @@ type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: NextRequest, context: Context) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  if (!session?.user || !session.user.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   if (session.user.role !== "ADMIN") return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   const { id } = await context.params;
   const parsed = entityCreateSchema.partial().extend({ isActive: z.boolean().optional() }).safeParse(await request.json().catch(() => null));
