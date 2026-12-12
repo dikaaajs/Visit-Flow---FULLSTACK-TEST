@@ -10,7 +10,7 @@ export async function PATCH(request: NextRequest, context: Context) {
   if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   if (session.user.role !== "ADMIN") return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   const { id } = await context.params;
-  const parsed = entityCreateSchema.partial().safeParse(await request.json().catch(() => null));
+  const parsed = entityCreateSchema.partial().extend({ isActive: (await import("zod")).z.boolean().optional() }).safeParse(await request.json().catch(() => null));
   if (!parsed.success || Object.keys(parsed.data ?? {}).length === 0) return NextResponse.json({ message: "Invalid entity data" }, { status: 400 });
   const existing = await prisma.entity.findUnique({ where: { id } });
   if (!existing) return NextResponse.json({ message: "Entity not found" }, { status: 404 });
