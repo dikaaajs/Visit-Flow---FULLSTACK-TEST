@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "../../../../../auth";
 import { prisma } from "@/lib/prisma";
-import { canUpdateActivity } from "@/lib/permissions";
+import { canUpdateActivity, canManageActivities } from "@/lib/permissions";
+import { z } from "zod";
 
 type Context = { params: Promise<{ id: string }> };
+const updateSchema = z.object({
+  status: z.enum(["VISITED","NOT_VISITED"]).optional(),
+  notes: z.string().max(1000).nullable().optional(),
+  assignedToId: z.string().min(1).optional(),
+}).refine(value => value.status !== undefined || value.notes !== undefined || value.assignedToId !== undefined);
 
 export async function PATCH(request: NextRequest, context: Context) {
   const session = await auth();
@@ -12,11 +18,22 @@ export async function PATCH(request: NextRequest, context: Context) {
   const activity = await prisma.activity.findUnique({ where: { id }, select: { id: true, assignedToId: true, status: true } });
   if (!activity) return NextResponse.json({ message: "Activity not found" }, { status: 404 });
   if (!canUpdateActivity(session.user.role, session.user.id, activity.assignedToId)) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-  const body = await request.json().catch(() => null) as { status?: unknown; notes?: unknown } | null;
-  if (!body || (body.status !== "VISITED" && body.status !== "NOT_VISITED")) return NextResponse.json({ message: "Status must be VISITED or NOT_VISITED" }, { status: 400 });
+  const parsed = updateSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ message: "Invalid activity update", errors: parsed.error.flatten() }, { status: 400 });
+  if (parsed.data.assignedToId && !canManageActivities(session.user.role)) {
+    return NextResponse.json({ message: "Only Admin or Manager can assign visits." }, { status: 403 });
+  }
+  if (parsed.data.assignedToId) {
+    const assignee = await prisma.user.findFirst({ where: { id: parsed.data.assignedToId, role: "SALES", isActive: true } });
+    if (!assignee) return NextResponse.json({ message: "Assigned user must be an active Sales account." }, { status: 400 });
+  }
   const updated = await prisma.activity.update({
     where: { id },
-    data: { status: body.status, visitedAt: body.status === "VISITED" ? new Date() : null, ...(typeof body.notes === "string" ? { notes: body.notes.slice(0, 1000) } : {}) },
+    data: {
+      ...(parsed.data.status ? { status: parsed.data.status, visitedAt: parsed.data.status === "VISITED" ? new Date() : null } : {}),
+      ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes } : {}),
+      ...(parsed.data.assignedToId ? { assignedToId: parsed.data.assignedToId } : {}),
+    },
     include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, image: true } } },
   });
   return NextResponse.json({ data: updated });
