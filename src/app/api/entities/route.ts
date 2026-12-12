@@ -5,7 +5,7 @@ import { entityCreateSchema } from "@/lib/validation/entity";
 
 export async function GET() {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  if (!session?.user || !session.user.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   const masterEntities = await prisma.entity.findMany({
     where: { isActive: true }, orderBy: [{ name: "asc" }, { type: "asc" }],
     select: { id: true, name: true, type: true, segment: true, region: true },
@@ -21,7 +21,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  if (!session?.user || !session.user.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   if (session.user.role !== "ADMIN") return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   const parsed = entityCreateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: "Invalid entity data", errors: parsed.error.flatten() }, { status: 400 });
