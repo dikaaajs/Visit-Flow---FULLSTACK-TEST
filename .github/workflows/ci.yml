@@ -23,7 +23,7 @@ jobs:
           npm audit --json > /tmp/visit-flow-audit.json || true
           node -e 'const a=require("/tmp/visit-flow-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities ?? {})) console.log(name + ": " + v.severity + ", direct=" + v.isDirect + ", fix=" + JSON.stringify(v.fixAvailable));'
           npm audit --omit=dev --json > /tmp/visit-flow-production-audit.json || true
-          node -e 'const a=require("/tmp/visit-flow-production-audit.json"); console.log("Production dependency advisories: " + Object.keys(a.vulnerabilities ?? {}).length);'
+          node -e 'const a=require("/tmp/visit-flow-production-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities ?? {})) console.log("production " + name + ": " + v.severity + ", direct=" + v.isDirect + ", fix=" + JSON.stringify(v.fixAvailable));'
       - name: Generate Prisma Client
         run: npx prisma generate
       - name: Type check
