@@ -36,3 +36,19 @@ export async function POST(request: NextRequest, context: Context) {
   if (user.imagePath) await supabase.storage.from(bucket).remove([user.imagePath]);
   return NextResponse.json({ data: { image: data.publicUrl, imagePath: path } });
 }
+
+export async function DELETE(_request: NextRequest, context: Context) {
+  const session = await auth();
+  if (!session?.user || !session.user.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  const { id } = await context.params;
+  if (id !== session.user.id) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+  const user = await prisma.user.findUnique({ where: { id }, select: { imagePath: true } });
+  if (!user) return NextResponse.json({ message: "User not found" }, { status: 404 });
+  if (user.imagePath) {
+    const supabase = createSupabaseAdminClient();
+    const { error } = await supabase.storage.from("profile-avatars").remove([user.imagePath]);
+    if (error) return NextResponse.json({ message: "Unable to remove profile photo." }, { status: 500 });
+  }
+  await prisma.user.update({ where: { id }, data: { image: null, imagePath: null } });
+  return NextResponse.json({ message: "Profile photo removed." });
+}
