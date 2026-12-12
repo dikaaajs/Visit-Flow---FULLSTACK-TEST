@@ -7,7 +7,7 @@ import { hash } from "bcryptjs";
 
 export async function GET(request: NextRequest) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  if (!session?.user || !session.user.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   if (!canManageUsers(session.user.role)) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   const params = request.nextUrl.searchParams;
   const search = params.get("search")?.trim();
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const session = await auth();
-  if (!session?.user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  if (!session?.user || !session.user.id) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   if (!canManageUsers(session.user.role)) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   const parsed = userCreateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: "Invalid input", errors: parsed.error.flatten() }, { status: 400 });
