@@ -22,17 +22,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
-      if (user) {
-        token.userId = user.id;
-        token.role = user.role;
+    async jwt({ token, user }) {
+      if (user) token.userId = user.id;
+      if (token.userId) {
+        const currentUser = await prisma.user.findUnique({ where: { id: token.userId as string } });
+        token.disabled = !currentUser || !currentUser.isActive;
+        if (currentUser?.isActive) {
+          token.name = currentUser.name;
+          token.email = currentUser.email;
+          token.picture = currentUser.image;
+          token.role = currentUser.role;
+        }
       }
       return token;
     },
     session({ session, token }) {
       if (session.user) {
-        session.user.id = token.userId as string;
+        session.user.id = token.disabled ? "" : (token.userId as string);
         session.user.role = token.role as "ADMIN" | "MANAGER" | "SALES";
+        session.user.image = token.picture as string | null;
       }
       return session;
     },
