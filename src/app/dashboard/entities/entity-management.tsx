@@ -10,13 +10,13 @@ export function EntityManagement({initialEntities,isAdmin}:{initialEntities:Enti
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
   async function create(event:React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();setBusy(true);setError("");setMessage("");
-    const form=new FormData(event.currentTarget);
+    event.preventDefault();const formElement=event.currentTarget;setBusy(true);setError("");setMessage("");
+    const form=new FormData(formElement);
     const body={name:form.get("name"),type:form.get("type"),segment:form.get("segment"),region:form.get("region"),address:form.get("address")};
     const response=await fetch("/api/entities",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     const result=await response.json();setBusy(false);
     if(!response.ok){setError(result.message??"Unable to create entity.");return;}
-    setEntities(current=>[...current,result.data].sort((a,b)=>a.name.localeCompare(b.name)));setShowForm(false);setMessage("Entity created.");event.currentTarget.reset();
+    setEntities(current=>[...current,result.data].sort((a,b)=>a.name.localeCompare(b.name)));setShowForm(false);setMessage("Entity created.");formElement.reset();
   }
   async function toggle(entity:EntityRow) {
     setBusy(true);setError("");setMessage("");
