@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  SALES
+}
+
+enum EntityType {
+  GOVERNMENT
+  COMPANY
+  EDUCATION
+  ORGANIZATION
+}
+
+enum Segment {
+  B2G
+  B2B
+}
+
+enum ActivityStatus {
+  NOT_VISITED
+  VISITED
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String
+  email         String     @unique
+  passwordHash  String
+  role          Role       @default(SALES)
+  isActive      Boolean    @default(true)
+  image         String?
+  imagePath     String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  assignedVisits Activity[] @relation("AssignedSales")
+  createdVisits  Activity[] @relation("CreatedBy")
+
+  @@index([role, isActive])
+}
+
+model Entity {
+  id          String       @id @default(cuid())
+  name        String
+  type        EntityType
+  segment     Segment
+  region      String
+  address     String?
+  contactName String?
+  contactEmail String?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  activities  Activity[]
+
+  @@index([name])
+  @@index([segment, isActive])
+  @@unique([name, type])
+}
+
+model Activity {
+  id           String         @id @default(cuid())
+  entityId     String
+  assignedToId String
+  createdById  String
+  visitDate    DateTime
+  status       ActivityStatus @default(NOT_VISITED)
+  notes        String?
+  visitedAt    DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  entity       Entity         @relation(fields: [entityId], references: [id], onDelete: Restrict)
+  assignedTo   User           @relation("AssignedSales", fields: [assignedToId], references: [id], onDelete: Restrict)
+  createdBy    User           @relation("CreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([assignedToId, visitDate])
+  @@index([entityId, visitDate])
+  @@index([status, visitDate])
+}
