@@ -10,49 +10,54 @@ async function main() {
     { name: "Bima Pratama", email: "manager@visitflow.demo", role: Role.MANAGER },
     { name: "Citra Lestari", email: "sales1@visitflow.demo", role: Role.SALES },
     { name: "Daffa Ramadhan", email: "sales2@visitflow.demo", role: Role.SALES },
+    { name: "Eka Saputra", email: "sales3@visitflow.demo", role: Role.SALES },
+    { name: "Farah Nabila", email: "sales4@visitflow.demo", role: Role.SALES },
+    { name: "Gilang Prakoso", email: "sales5@visitflow.demo", role: Role.SALES },
   ];
   for (const user of users) {
-    await prisma.user.upsert({
-      where: { email: user.email },
-      update: { name: user.name, role: user.role, isActive: true },
-      create: { ...user, passwordHash },
-    });
+    await prisma.user.upsert({ where: { email: user.email }, update: { name: user.name, role: user.role, isActive: true }, create: { ...user, passwordHash } });
   }
 
   const entities = [
     { name: "Dinas Pendidikan Kota Bandung", type: EntityType.GOVERNMENT, segment: Segment.B2G, region: "Bandung" },
     { name: "Dinas Kesehatan Kota Bandung", type: EntityType.GOVERNMENT, segment: Segment.B2G, region: "Bandung" },
     { name: "Badan Perencanaan Pembangunan Daerah", type: EntityType.GOVERNMENT, segment: Segment.B2G, region: "Bandung" },
+    { name: "Dinas Komunikasi dan Informatika Kota Cimahi", type: EntityType.GOVERNMENT, segment: Segment.B2G, region: "Cimahi" },
+    { name: "Sekretariat Daerah Kabupaten Bandung", type: EntityType.GOVERNMENT, segment: Segment.B2G, region: "Soreang" },
+    { name: "Dinas Perhubungan Kota Bandung", type: EntityType.GOVERNMENT, segment: Segment.B2G, region: "Bandung" },
+    { name: "Dinas Sosial Kabupaten Sumedang", type: EntityType.GOVERNMENT, segment: Segment.B2G, region: "Sumedang" },
+    { name: "Badan Kepegawaian Daerah Jawa Barat", type: EntityType.GOVERNMENT, segment: Segment.B2G, region: "Bandung" },
+    { name: "Kantor Kecamatan Coblong", type: EntityType.GOVERNMENT, segment: Segment.B2G, region: "Bandung" },
+    { name: "UPT Pelayanan Terpadu Kota Bandung", type: EntityType.GOVERNMENT, segment: Segment.B2G, region: "Bandung" },
     { name: "PT Nusantara Digital", type: EntityType.COMPANY, segment: Segment.B2B, region: "Jakarta" },
     { name: "PT Teknologi Bersama", type: EntityType.COMPANY, segment: Segment.B2B, region: "Bandung" },
     { name: "Universitas Mandiri", type: EntityType.EDUCATION, segment: Segment.B2B, region: "Bandung" },
     { name: "Yayasan Cipta Generasi", type: EntityType.ORGANIZATION, segment: Segment.B2B, region: "Cimahi" },
+    { name: "PT Solusi Data Indonesia", type: EntityType.COMPANY, segment: Segment.B2B, region: "Bandung" },
+    { name: "PT Kreasi Teknologi Digital", type: EntityType.COMPANY, segment: Segment.B2B, region: "Jakarta" },
+    { name: "Institut Teknologi Cendekia", type: EntityType.EDUCATION, segment: Segment.B2B, region: "Bandung" },
+    { name: "Sekolah Tinggi Inovasi", type: EntityType.EDUCATION, segment: Segment.B2B, region: "Garut" },
+    { name: "Koperasi Mitra Usaha", type: EntityType.ORGANIZATION, segment: Segment.B2B, region: "Sumedang" },
+    { name: "PT Aplikasi Niaga", type: EntityType.COMPANY, segment: Segment.B2B, region: "Bekasi" },
   ];
-  const entityIds: string[] = [];
+  const savedEntities = [];
   for (const entity of entities) {
-    const saved = await prisma.entity.upsert({
-      where: { name_type: { name: entity.name, type: entity.type } },
-      update: { segment: entity.segment, region: entity.region, isActive: true },
-      create: entity,
-    });
-    entityIds.push(saved.id);
+    const saved = await prisma.entity.upsert({ where: { name_type: { name: entity.name, type: entity.type } }, update: { segment: entity.segment, region: entity.region, isActive: true }, create: entity });
+    savedEntities.push(saved);
   }
 
-  const sales = await prisma.user.findUniqueOrThrow({ where: { email: "sales1@visitflow.demo" } });
   const manager = await prisma.user.findUniqueOrThrow({ where: { email: "manager@visitflow.demo" } });
-  for (let index = 0; index < entityIds.length; index += 1) {
+  const salesUsers = await prisma.user.findMany({ where: { role: Role.SALES }, orderBy: { email: "asc" } });
+  for (let index = 0; index < 30; index += 1) {
+    const entity = savedEntities[index % savedEntities.length];
+    const assignee = salesUsers[index % salesUsers.length];
+    const visitDate = new Date();
+    visitDate.setDate(visitDate.getDate() + index - 10);
+    const status = index % 4 === 0 ? ActivityStatus.VISITED : ActivityStatus.NOT_VISITED;
     await prisma.activity.upsert({
       where: { id: `demo-activity-${index + 1}` },
-      update: {},
-      create: {
-        id: `demo-activity-${index + 1}`,
-        entityId: entityIds[index],
-        assignedToId: sales.id,
-        createdById: manager.id,
-        visitDate: new Date(Date.now() + (index - 2) * 86400000),
-        status: index % 3 === 0 ? ActivityStatus.VISITED : ActivityStatus.NOT_VISITED,
-        visitedAt: index % 3 === 0 ? new Date() : null,
-      },
+      update: { entityId: entity.id, assignedToId: assignee.id, createdById: manager.id, visitDate, status, visitedAt: status === ActivityStatus.VISITED ? visitDate : null },
+      create: { id: `demo-activity-${index + 1}`, entityId: entity.id, assignedToId: assignee.id, createdById: manager.id, visitDate, status, visitedAt: status === ActivityStatus.VISITED ? visitDate : null },
     });
   }
 }
