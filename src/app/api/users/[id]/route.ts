@@ -37,6 +37,9 @@ export async function PATCH(request: NextRequest, context: Context) {
   if (!target) return NextResponse.json({ message: "User not found" }, { status: 404 });
   const nextRole = parsed.data.role ?? target.role;
   const nextActive = parsed.data.isActive ?? target.isActive;
+  if (id === session.user.id && (nextRole !== "ADMIN" || !nextActive)) {
+    return NextResponse.json({ message: "You cannot remove Admin access or deactivate your own account." }, { status: 400 });
+  }
   if (target.role === "ADMIN" && target.isActive && (nextRole !== "ADMIN" || !nextActive)) {
     const activeAdmins = await prisma.user.count({ where: { role: "ADMIN", isActive: true } });
     if (activeAdmins <= 1) return NextResponse.json({ message: "At least one active Admin account must remain." }, { status: 400 });
