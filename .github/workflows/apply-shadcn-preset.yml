@@ -33,6 +33,16 @@ jobs:
         run: pnpm dlx shadcn@latest apply b4ZVZIPi9h --yes
       - name: Add shared UI primitives
         run: pnpm dlx shadcn@latest add button input badge card label select table textarea avatar separator dropdown-menu sheet dialog alert-dialog sonner tabs skeleton pagination --yes
+      - name: Generate Prisma Client
+        run: pnpm exec prisma generate
+      - name: Type check
+        run: pnpm run typecheck
+      - name: Lint
+        run: pnpm run lint
+      - name: Unit tests
+        run: pnpm test
+      - name: Production build
+        run: pnpm run build
       - name: Commit generated shadcn files
         run: |
           git config user.name "github-actions[bot]"
