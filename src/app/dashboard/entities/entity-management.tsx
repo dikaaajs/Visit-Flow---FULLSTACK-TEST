@@ -1,34 +1,86 @@
 "use client";
 
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Plus, X } from "lucide-react";
 
-type EntityRow={id:string;name:string;type:"GOVERNMENT"|"COMPANY"|"EDUCATION"|"ORGANIZATION";segment:"B2G"|"B2B";region:string;address:string|null;isActive:boolean};
-export function EntityManagement({initialEntities,isAdmin}:{initialEntities:EntityRow[];isAdmin:boolean}) {
-  const [entities,setEntities]=useState(initialEntities);
-  const [showForm,setShowForm]=useState(false);
-  const [error,setError]=useState("");
-  const [message,setMessage]=useState("");
-  const [busy,setBusy]=useState(false);
-  async function create(event:React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();const formElement=event.currentTarget;setBusy(true);setError("");setMessage("");
-    const form=new FormData(formElement);
-    const body={name:form.get("name"),type:form.get("type"),segment:form.get("segment"),region:form.get("region"),address:form.get("address")};
-    const response=await fetch("/api/entities",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-    const result=await response.json();setBusy(false);
-    if(!response.ok){setError(result.message??"Unable to create entity.");return;}
-    setEntities(current=>[...current,result.data].sort((a,b)=>a.name.localeCompare(b.name)));setShowForm(false);setMessage("Entity created.");formElement.reset();
+type EntityRow = { id: string; name: string; type: "GOVERNMENT" | "COMPANY" | "EDUCATION" | "ORGANIZATION"; segment: "B2G" | "B2B"; region: string; address: string | null; isActive: boolean };
+
+export function EntityManagement({ initialEntities, isAdmin }: { initialEntities: EntityRow[]; isAdmin: boolean }) {
+  const [entities, setEntities] = useState(initialEntities);
+  const [showForm, setShowForm] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function create(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); const formElement = event.currentTarget; setBusy(true); setError(""); setMessage("");
+    const form = new FormData(formElement);
+    const body = { name: form.get("name"), type: form.get("type"), segment: form.get("segment"), region: form.get("region"), address: form.get("address") };
+    try {
+      const response = await fetch("/api/entities", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const result = await response.json();
+      if (!response.ok) { setError(result.message ?? "Unable to create entity."); return; }
+      setEntities(current => [...current, result.data].sort((a, b) => a.name.localeCompare(b.name)));
+      setShowForm(false); setMessage("Entity created."); formElement.reset();
+    } catch { setError("Unable to create entity. Please try again."); }
+    finally { setBusy(false); }
   }
-  async function toggle(entity:EntityRow) {
-    setBusy(true);setError("");setMessage("");
-    const response=await fetch(`/api/entities/${entity.id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({isActive:!entity.isActive})});
-    const result=await response.json();setBusy(false);
-    if(!response.ok){setError(result.message??"Unable to update entity.");return;}
-    setEntities(current=>current.map(row=>row.id===entity.id?{...row,isActive:!row.isActive}:row));setMessage("Entity status updated.");
+
+  async function toggle(entity: EntityRow) {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch(`/api/entities/${entity.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isActive: !entity.isActive }) });
+      const result = await response.json();
+      if (!response.ok) { setError(result.message ?? "Unable to update entity."); return; }
+      setEntities(current => current.map(row => row.id === entity.id ? { ...row, isActive: !row.isActive } : row));
+      setMessage("Entity status updated.");
+    } catch { setError("Unable to update entity. Please try again."); }
+    finally { setBusy(false); }
   }
-  return <div className="space-y-5">
-    {isAdmin&&<div className="flex justify-end"><button onClick={()=>setShowForm(value=>!value)} className="rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">{showForm?"Close form":"Add entity"}</button></div>}
-    {showForm&&isAdmin&&<form onSubmit={create} className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2"><label className="text-sm font-medium">Entity name<input name="name" required minLength={2} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5"/></label><label className="text-sm font-medium">Entity type<select name="type" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5"><option value="GOVERNMENT">Government institution</option><option value="COMPANY">Company</option><option value="EDUCATION">Education institution</option><option value="ORGANIZATION">Organization</option></select></label><label className="text-sm font-medium">Segment<select name="segment" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5"><option value="B2G">B2G</option><option value="B2B">B2B</option></select></label><label className="text-sm font-medium">Region<input name="region" required minLength={2} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5"/></label><label className="text-sm font-medium md:col-span-2">Address (optional)<input name="address" className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5"/></label><div className="md:col-span-2"><button disabled={busy} className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Save entity</button></div></form>}
-    {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}{message&&<p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-5 py-4">Entity</th><th className="px-5 py-4">Type</th><th className="px-5 py-4">Segment</th><th className="px-5 py-4">Region</th>{isAdmin&&<th className="px-5 py-4">Status</th>}</tr></thead><tbody className="divide-y divide-slate-100">{entities.map(entity=><tr key={entity.id} className={!entity.isActive?"opacity-50":""}><td className="px-5 py-4 font-semibold">{entity.name}</td><td className="px-5 py-4">{entity.type.replaceAll("_"," ")}</td><td className="px-5 py-4">{entity.segment}</td><td className="px-5 py-4">{entity.region}</td>{isAdmin&&<td className="px-5 py-4"><button disabled={busy} onClick={()=>void toggle(entity)} className="text-xs font-semibold text-blue-700 hover:underline">{entity.isActive?"Deactivate":"Activate"}</button></td>}</tr>)}</tbody></table></div>{entities.length===0&&<p className="p-10 text-center text-sm text-slate-500">No entities available.</p>}</div>
-  </div>;
+
+  return (
+    <div className="space-y-5">
+      {isAdmin && <div className="flex justify-end"><Button onClick={() => setShowForm(value => !value)} variant={showForm ? "outline" : "default"}>{showForm ? <X className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{showForm ? "Close form" : "Add entity"}</Button></div>}
+      {showForm && isAdmin && (
+        <Card>
+          <CardContent className="pt-6">
+            <form onSubmit={create} className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2"><Label htmlFor="entity-name">Entity name</Label><Input id="entity-name" name="name" required minLength={2} placeholder="Organization name" /></div>
+              <div className="space-y-2"><Label>Entity type</Label><Select name="type" defaultValue="GOVERNMENT"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="GOVERNMENT">Government institution</SelectItem><SelectItem value="COMPANY">Company</SelectItem><SelectItem value="EDUCATION">Education institution</SelectItem><SelectItem value="ORGANIZATION">Organization</SelectItem></SelectContent></Select></div>
+              <div className="space-y-2"><Label>Segment</Label><Select name="segment" defaultValue="B2G"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="B2G">B2G</SelectItem><SelectItem value="B2B">B2B</SelectItem></SelectContent></Select></div>
+              <div className="space-y-2"><Label htmlFor="entity-region">Region</Label><Input id="entity-region" name="region" required minLength={2} placeholder="City or region" /></div>
+              <div className="space-y-2 sm:col-span-2"><Label htmlFor="entity-address">Address <span className="font-normal text-muted-foreground">(optional)</span></Label><Input id="entity-address" name="address" placeholder="Full address" /></div>
+              <div className="sm:col-span-2"><Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save entity"}</Button></div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+      {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+      {message && <p role="status" className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-700">{message}</p>}
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader><TableRow><TableHead>Entity</TableHead><TableHead>Type</TableHead><TableHead>Segment</TableHead><TableHead>Region</TableHead>{isAdmin && <TableHead className="text-right">Status</TableHead>}</TableRow></TableHeader>
+            <TableBody>
+              {entities.map(entity => <TableRow key={entity.id} className={!entity.isActive ? "opacity-60" : ""}>
+                <TableCell><p className="font-medium">{entity.name}</p>{entity.address && <p className="mt-1 max-w-sm truncate text-xs text-muted-foreground">{entity.address}</p>}</TableCell>
+                <TableCell className="text-muted-foreground">{entity.type.replaceAll("_", " ")}</TableCell>
+                <TableCell><Badge variant="outline">{entity.segment}</Badge></TableCell>
+                <TableCell>{entity.region}</TableCell>
+                {isAdmin && <TableCell className="text-right"><div className="flex items-center justify-end gap-2"><Badge variant={entity.isActive ? "default" : "secondary"}>{entity.isActive ? "Active" : "Inactive"}</Badge><Button size="sm" variant="outline" disabled={busy} onClick={() => void toggle(entity)}>{entity.isActive ? "Deactivate" : "Activate"}</Button></div></TableCell>}
+              </TableRow>)}
+              {entities.length === 0 && <TableRow><TableCell colSpan={isAdmin ? 5 : 4} className="h-28 text-center text-muted-foreground">No entities available.</TableCell></TableRow>}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
