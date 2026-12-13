@@ -1,0 +1,52 @@
+name: Branch 03 UI CI
+
+on:
+  push:
+    branches:
+      - "03"
+
+permissions:
+  contents: write
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: "03"
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Setup pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.15.9 --activate
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Apply Animate UI primitives
+        run: pnpm dlx @animate-ui/cli@latest animate all
+      - name: Refresh lockfile after animation setup
+        run: pnpm install --no-frozen-lockfile
+      - name: Commit generated animation setup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ui): animate shadcn primitives"
+            git push origin HEAD:03
+          fi
+      - name: Generate Prisma Client
+        run: pnpm exec prisma generate
+      - name: Type check
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Unit tests
+        run: pnpm test
+      - name: Production build
+        run: pnpm build

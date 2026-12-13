@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,11 +26,9 @@ export function ActivityTable({ initialData, initialTotal, canManage, salesOptio
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(Math.max(1, Math.ceil(initialTotal / 10)));
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
 
   async function load(nextPage = 1, clear = false) {
-    setLoading(true); setError(""); setNotice("");
+    setLoading(true);
     const params = new URLSearchParams({ page: String(nextPage), pageSize: "10" });
     if (!clear && search.trim()) params.set("search", search.trim());
     if (!clear && segment !== "all") params.set("segment", segment);
@@ -39,39 +38,50 @@ export function ActivityTable({ initialData, initialTotal, canManage, salesOptio
     try {
       const response = await fetch(`/api/activities?${params.toString()}`);
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to load activities."); return; }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to load activities.");
+        return;
+      }
       setData(result.data);
       setTotal(result.pagination.total);
       setPages(Math.max(1, result.pagination.totalPages));
       setPage(nextPage);
     } catch {
-      setError("Unable to load activities. Please try again.");
+      toast.error("Unable to load activities. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   async function toggleStatus(item: ActivityRow) {
-    setError(""); setNotice("");
     const next = item.status === "VISITED" ? "NOT_VISITED" : "VISITED";
     try {
       const response = await fetch(`/api/activities/${item.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: next }) });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to update visit status."); return; }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to update visit status.");
+        return;
+      }
       setData(current => current.map(row => row.id === item.id ? { ...row, status: next } : row));
-      setNotice("Visit status updated.");
-    } catch { setError("Unable to update visit status. Please try again."); }
+      toast.success("Visit status updated", { description: item.entity.name });
+    } catch {
+      toast.error("Unable to update visit status. Please try again.");
+    }
   }
 
   async function reassign(item: ActivityRow, assignedToId: string) {
-    setError(""); setNotice("");
     try {
       const response = await fetch(`/api/activities/${item.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ assignedToId }) });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to reassign visit."); return; }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to reassign visit.");
+        return;
+      }
       setData(current => current.map(row => row.id === item.id ? { ...row, assignedTo: result.data.assignedTo } : row));
-      setNotice("Visit reassigned.");
-    } catch { setError("Unable to reassign visit. Please try again."); }
+      toast.success("Visit reassigned", { description: item.entity.name });
+    } catch {
+      toast.error("Unable to reassign visit. Please try again.");
+    }
   }
 
   function reset() {
@@ -99,14 +109,11 @@ export function ActivityTable({ initialData, initialTotal, canManage, salesOptio
           <div className="space-y-2"><Label htmlFor="start-date">From</Label><Input id="start-date" type="date" value={startDate} onChange={e => setStartDate(e.target.value)} /></div>
           <div className="space-y-2"><Label htmlFor="end-date">To</Label><Input id="end-date" type="date" value={endDate} onChange={e => setEndDate(e.target.value)} /></div>
           <div className="flex flex-wrap gap-2 sm:col-span-2 xl:col-span-6">
-            <Button onClick={() => void load(1)} disabled={loading}><Search className="mr-2 h-4 w-4" />{loading ? "Loading..." : "Apply filters"}</Button>
-            <Button onClick={reset} variant="outline" disabled={loading}><FilterX className="mr-2 h-4 w-4" />Clear filters</Button>
+            <Button onClick={() => void load(1)} disabled={loading}><Search data-icon="inline-start" />{loading ? "Loading..." : "Apply filters"}</Button>
+            <Button onClick={reset} variant="outline" disabled={loading}><FilterX data-icon="inline-start" />Clear filters</Button>
           </div>
         </CardContent>
       </Card>
-
-      {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
-      {notice && <p role="status" className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-700">{notice}</p>}
 
       <Card className="overflow-hidden">
         <CardHeader className="flex flex-row items-center justify-between space-y-0">

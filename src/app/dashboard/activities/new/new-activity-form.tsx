@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,19 +14,33 @@ type SalesOption = { id: string; name: string; email: string; image: string | nu
 
 export function NewActivityForm({ entities, sales }: { entities: EntityOption[]; sales: SalesOption[] }) {
   const router = useRouter();
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setLoading(true);
+    event.preventDefault();
+    setLoading(true);
     const form = new FormData(event.currentTarget);
     try {
-      const response = await fetch("/api/activities", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entityId: form.get("entityId"), assignedToId: form.get("assignedToId"), visitDate: form.get("visitDate"), notes: form.get("notes") }) });
+      const response = await fetch("/api/activities", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entityId: form.get("entityId"),
+          assignedToId: form.get("assignedToId"),
+          visitDate: form.get("visitDate"),
+          notes: form.get("notes"),
+        }),
+      });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to create visit plan."); return; }
-      router.push("/dashboard/activities"); router.refresh();
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to create visit plan.");
+        return;
+      }
+      toast.success("Visit plan created", { description: "Your new visit has been scheduled." });
+      router.push("/dashboard/activities");
+      router.refresh();
     } catch {
-      setError("Unable to create visit plan. Please try again.");
+      toast.error("Unable to create visit plan. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -55,7 +70,6 @@ export function NewActivityForm({ entities, sales }: { entities: EntityOption[];
         <Label htmlFor="visit-notes">Notes <span className="font-normal text-muted-foreground">(optional)</span></Label>
         <Textarea id="visit-notes" name="notes" rows={4} maxLength={1000} placeholder="Add visit context..." />
       </div>
-      {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
       <div className="flex justify-end gap-2 border-t pt-5">
         <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
         <Button type="submit" disabled={loading}>{loading ? "Saving..." : "Create visit plan"}</Button>

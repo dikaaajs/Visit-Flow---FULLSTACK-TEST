@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,39 +18,55 @@ export function UsersManagement({ initialUsers }: { initialUsers: UserRow[] }) {
   const [users, setUsers] = useState(initialUsers);
   const [search, setSearch] = useState("");
   const [showCreate, setShowCreate] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const visible = useMemo(() => users.filter(user => `${user.name} ${user.email}`.toLowerCase().includes(search.toLowerCase())), [users, search]);
 
   async function createUser(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const formElement = event.currentTarget; setBusy(true); setError(""); setMessage("");
+    event.preventDefault();
+    const formElement = event.currentTarget;
+    setBusy(true);
     const form = new FormData(formElement);
     try {
       const response = await fetch("/api/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: form.get("name"), email: form.get("email"), password: form.get("password"), role: form.get("role") }) });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to create account."); return; }
-      setUsers(current => [result.data, ...current]); setMessage("Account created."); setShowCreate(false); formElement.reset();
-    } catch { setError("Unable to create account. Please try again."); }
-    finally { setBusy(false); }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to create account.");
+        return;
+      }
+      setUsers(current => [result.data, ...current]);
+      setShowCreate(false);
+      formElement.reset();
+      toast.success("Account created", { description: result.data.name });
+    } catch {
+      toast.error("Unable to create account. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function updateUser(user: UserRow, patch: Partial<Pick<UserRow, "role" | "isActive">>) {
-    setBusy(true); setError(""); setMessage("");
+    setBusy(true);
     try {
       const response = await fetch(`/api/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to update account."); return; }
-      setUsers(current => current.map(item => item.id === user.id ? { ...item, ...result.data } : item)); setMessage("Account updated.");
-    } catch { setError("Unable to update account. Please try again."); }
-    finally { setBusy(false); }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to update account.");
+        return;
+      }
+      setUsers(current => current.map(item => item.id === user.id ? { ...item, ...result.data } : item));
+      toast.success("Account updated", { description: user.name });
+    } catch {
+      toast.error("Unable to update account. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-sm"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name or email..." className="pl-9" /></div>
-        <Button onClick={() => setShowCreate(value => !value)} variant={showCreate ? "outline" : "default"}>{showCreate ? <X className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{showCreate ? "Close form" : "Add user"}</Button>
+        <Button onClick={() => setShowCreate(value => !value)} variant={showCreate ? "outline" : "default"}>{showCreate ? <X data-icon="inline-start" /> : <Plus data-icon="inline-start" />}{showCreate ? "Close form" : "Add user"}</Button>
       </div>
 
       {showCreate && <Card><CardContent className="pt-6">
@@ -61,9 +78,6 @@ export function UsersManagement({ initialUsers }: { initialUsers: UserRow[] }) {
           <div className="sm:col-span-2"><Button type="submit" disabled={busy}>{busy ? "Saving..." : "Create account"}</Button></div>
         </form>
       </CardContent></Card>}
-
-      {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
-      {message && <p role="status" className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-700">{message}</p>}
 
       <Card>
         <CardContent className="p-0">

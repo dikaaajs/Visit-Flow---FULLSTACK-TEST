@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,39 +16,53 @@ type EntityRow = { id: string; name: string; type: "GOVERNMENT" | "COMPANY" | "E
 export function EntityManagement({ initialEntities, isAdmin }: { initialEntities: EntityRow[]; isAdmin: boolean }) {
   const [entities, setEntities] = useState(initialEntities);
   const [showForm, setShowForm] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function create(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const formElement = event.currentTarget; setBusy(true); setError(""); setMessage("");
+    event.preventDefault();
+    const formElement = event.currentTarget;
+    setBusy(true);
     const form = new FormData(formElement);
     const body = { name: form.get("name"), type: form.get("type"), segment: form.get("segment"), region: form.get("region"), address: form.get("address") };
     try {
       const response = await fetch("/api/entities", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to create entity."); return; }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to create entity.");
+        return;
+      }
       setEntities(current => [...current, result.data].sort((a, b) => a.name.localeCompare(b.name)));
-      setShowForm(false); setMessage("Entity created."); formElement.reset();
-    } catch { setError("Unable to create entity. Please try again."); }
-    finally { setBusy(false); }
+      setShowForm(false);
+      toast.success("Entity created", { description: result.data.name });
+      formElement.reset();
+    } catch {
+      toast.error("Unable to create entity. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function toggle(entity: EntityRow) {
-    setBusy(true); setError(""); setMessage("");
+    setBusy(true);
     try {
       const response = await fetch(`/api/entities/${entity.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isActive: !entity.isActive }) });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to update entity."); return; }
-      setEntities(current => current.map(row => row.id === entity.id ? { ...row, isActive: !row.isActive } : row));
-      setMessage("Entity status updated.");
-    } catch { setError("Unable to update entity. Please try again."); }
-    finally { setBusy(false); }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to update entity.");
+        return;
+      }
+      setEntities(current => current.map(row => row.id === entity.id ? { ...row, isActive: !entity.isActive } : row));
+      toast.success("Entity status updated", { description: entity.name });
+    } catch {
+      toast.error("Unable to update entity. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <div className="space-y-5">
-      {isAdmin && <div className="flex justify-end"><Button onClick={() => setShowForm(value => !value)} variant={showForm ? "outline" : "default"}>{showForm ? <X className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{showForm ? "Close form" : "Add entity"}</Button></div>}
+      {isAdmin && <div className="flex justify-end"><Button onClick={() => setShowForm(value => !value)} variant={showForm ? "outline" : "default"}>{showForm ? <X data-icon="inline-start" /> : <Plus data-icon="inline-start" />}{showForm ? "Close form" : "Add entity"}</Button></div>}
       {showForm && isAdmin && (
         <Card>
           <CardContent className="pt-6">
@@ -62,8 +77,6 @@ export function EntityManagement({ initialEntities, isAdmin }: { initialEntities
           </CardContent>
         </Card>
       )}
-      {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
-      {message && <p role="status" className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-700">{message}</p>}
       <Card>
         <CardContent className="p-0">
           <Table>

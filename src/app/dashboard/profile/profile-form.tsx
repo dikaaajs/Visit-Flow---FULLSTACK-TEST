@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,53 +19,87 @@ export function ProfileForm({ user }: { user: Profile }) {
   const [image, setImage] = useState(user.image);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function saveProfile(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(""); setMessage("");
+    event.preventDefault();
+    setBusy(true);
     try {
       const response = await fetch(`/api/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email }) });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to update profile."); return; }
-      setMessage("Profile details updated."); router.refresh();
-    } catch { setError("Unable to update profile. Please try again."); }
-    finally { setBusy(false); }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to update profile.");
+        return;
+      }
+      toast.success("Profile details updated.");
+      router.refresh();
+    } catch {
+      toast.error("Unable to update profile. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function uploadAvatar(file?: File) {
-    if (!file) return; setBusy(true); setError(""); setMessage("");
+    if (!file) return;
+    setBusy(true);
     try {
-      const form = new FormData(); form.set("file", file);
+      const form = new FormData();
+      form.set("file", file);
       const response = await fetch(`/api/users/${user.id}/avatar`, { method: "POST", body: form });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to upload photo."); return; }
-      setImage(result.data.image); setMessage("Profile photo updated."); router.refresh();
-    } catch { setError("Unable to upload photo. Please try again."); }
-    finally { setBusy(false); }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to upload photo.");
+        return;
+      }
+      setImage(result.data.image);
+      toast.success("Profile photo updated.");
+      router.refresh();
+    } catch {
+      toast.error("Unable to upload photo. Please try again.");
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
   }
 
   async function removeAvatar() {
-    setBusy(true); setError(""); setMessage("");
+    setBusy(true);
     try {
       const response = await fetch(`/api/users/${user.id}/avatar`, { method: "DELETE" });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to remove photo."); return; }
-      setImage(null); setMessage("Profile photo removed."); router.refresh();
-    } catch { setError("Unable to remove photo. Please try again."); }
-    finally { setBusy(false); }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to remove photo.");
+        return;
+      }
+      setImage(null);
+      toast.success("Profile photo removed.");
+      router.refresh();
+    } catch {
+      toast.error("Unable to remove photo. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function changePassword(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(""); setMessage("");
+    event.preventDefault();
+    setBusy(true);
     try {
       const response = await fetch(`/api/users/${user.id}/password`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currentPassword, newPassword }) });
       const result = await response.json();
-      if (!response.ok) { setError(result.message ?? "Unable to update password."); return; }
-      setCurrentPassword(""); setNewPassword(""); setMessage("Password updated successfully.");
-    } catch { setError("Unable to update password. Please try again."); }
-    finally { setBusy(false); }
+      if (!response.ok) {
+        toast.error(result.message ?? "Unable to update password.");
+        return;
+      }
+      setCurrentPassword("");
+      setNewPassword("");
+      toast.success("Password updated successfully.");
+    } catch {
+      toast.error("Unable to update password. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -99,9 +134,6 @@ export function ProfileForm({ user }: { user: Profile }) {
         <div className="space-y-2"><Label htmlFor="new-password">New password</Label><Input id="new-password" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} required minLength={8} maxLength={72} autoComplete="new-password" /></div>
         <Button type="submit" variant="outline" disabled={busy}>{busy ? "Updating..." : "Update password"}</Button>
       </form>
-
-      {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
-      {message && <p role="status" className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-700">{message}</p>}
     </div>
   );
 }
