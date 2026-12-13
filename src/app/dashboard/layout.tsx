@@ -1,28 +1,55 @@
 import { auth, signOut } from "../../../auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const session = await auth();
   if (!session?.user || !session.user.id) redirect("/login");
-  return <div className="min-h-screen md:flex">
-    <aside className="w-full border-b border-slate-200 bg-white p-5 md:min-h-screen md:w-64 md:border-b-0 md:border-r">
-      <Link href="/" className="text-xl font-bold">visit<span className="text-blue-600">flow</span></Link>
-      <p className="mt-8 text-xs font-semibold uppercase tracking-wider text-slate-400">Workspace</p>
-      <nav className="mt-3 space-y-1">
-        <Link href="/dashboard" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Overview</Link>
-        <Link href="/dashboard/activities" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Visit activities</Link>
-        <Link href="/dashboard/entities" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Entities</Link>
-        <Link href="/dashboard/profile" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">My profile</Link>
-        {session.user.role === "ADMIN" && <Link href="/dashboard/users" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">User management</Link>}
-      </nav>
-      <div className="mt-8 border-t border-slate-100 pt-5">
-        <p className="text-sm font-semibold">{session.user.name}</p><p className="mt-1 text-xs text-slate-500">{session.user.role}</p>
-        <form action={async () => { "use server"; await signOut({ redirectTo: "/login" }); }}><button className="mt-4 text-sm font-medium text-slate-500 hover:text-red-600">Sign out</button></form>
-      </div>
-    </aside>
-    <main className="min-w-0 flex-1 p-5 md:p-10">{children}</main>
-  </div>;
+
+  const navigation = [
+    { href: "/dashboard", label: "Overview" },
+    { href: "/dashboard/activities", label: "Visit activities" },
+    { href: "/dashboard/entities", label: "Entities" },
+    { href: "/dashboard/profile", label: "My profile" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-muted/30 md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="flex flex-col border-b bg-card px-5 py-6 md:sticky md:top-0 md:h-screen md:border-b-0 md:border-r">
+        <Link href="/" className="text-xl font-bold tracking-tight">visit<span className="text-primary">flow</span></Link>
+        <div className="mt-8">
+          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Workspace</p>
+          <nav className="grid gap-1">
+            {navigation.map((item) => (
+              <Link key={item.href} href={item.href} className="rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
+                {item.label}
+              </Link>
+            ))}
+            {session.user.role === "ADMIN" && (
+              <Link href="/dashboard/users" className="rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">User management</Link>
+            )}
+          </nav>
+        </div>
+        <div className="mt-auto pt-8">
+          <Separator className="mb-5" />
+          <div className="flex items-center justify-between gap-3 px-2">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{session.user.name}</p>
+              <p className="mt-1 truncate text-xs text-muted-foreground">{session.user.email}</p>
+            </div>
+            <Badge variant="secondary">{session.user.role}</Badge>
+          </div>
+          <form action={async () => { "use server"; await signOut({ redirectTo: "/login" }); }}>
+            <Button className="mt-4 w-full" variant="outline" size="sm" type="submit">Sign out</Button>
+          </form>
+        </div>
+      </aside>
+      <main className="min-w-0 px-4 py-6 sm:px-6 md:px-10 md:py-9">{children}</main>
+    </div>
+  );
 }
