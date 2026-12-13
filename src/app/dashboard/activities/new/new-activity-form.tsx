@@ -2,29 +2,64 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
-type EntityOption = { id:string; name:string; segment:string; region:string };
-type SalesOption = { id:string; name:string; email:string; image:string|null };
+type EntityOption = { id: string; name: string; segment: string; region: string };
+type SalesOption = { id: string; name: string; email: string; image: string | null };
 
-export function NewActivityForm({ entities, sales }: { entities:EntityOption[]; sales:SalesOption[] }) {
-  const router=useRouter();
-  const [error,setError]=useState("");
-  const [loading,setLoading]=useState(false);
-  async function submit(event:React.FormEvent<HTMLFormElement>) {
+export function NewActivityForm({ entities, sales }: { entities: EntityOption[]; sales: SalesOption[] }) {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setLoading(true);
-    const form=new FormData(event.currentTarget);
-    const response=await fetch("/api/activities",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entityId:form.get("entityId"),assignedToId:form.get("assignedToId"),visitDate:form.get("visitDate"),notes:form.get("notes")})});
-    const result=await response.json();
-    setLoading(false);
-    if(!response.ok){setError(result.message??"Unable to create visit plan.");return;}
-    router.push("/dashboard/activities");router.refresh();
+    const form = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/activities", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entityId: form.get("entityId"), assignedToId: form.get("assignedToId"), visitDate: form.get("visitDate"), notes: form.get("notes") }) });
+      const result = await response.json();
+      if (!response.ok) { setError(result.message ?? "Unable to create visit plan."); return; }
+      router.push("/dashboard/activities"); router.refresh();
+    } catch {
+      setError("Unable to create visit plan. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
-  return <form onSubmit={submit} className="space-y-5">
-    <label className="block text-sm font-medium">Entity<select name="entityId" required defaultValue="" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3"><option value="" disabled>Select entity</option>{entities.map(entity=><option key={entity.id} value={entity.id}>{entity.name} · {entity.segment} · {entity.region}</option>)}</select></label>
-    <label className="block text-sm font-medium">Assign to Sales<select name="assignedToId" required defaultValue="" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3"><option value="" disabled>Select registered Sales account</option>{sales.map(user=><option key={user.id} value={user.id}>{user.name} ({user.email})</option>)}</select></label>
-    <label className="block text-sm font-medium">Visit date<input name="visitDate" type="date" required className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3"/></label>
-    <label className="block text-sm font-medium">Notes <span className="font-normal text-slate-400">(optional)</span><textarea name="notes" rows={3} maxLength={1000} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3" placeholder="Add visit context..."/></label>
-    {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-    <div className="flex justify-end gap-3"><button type="button" onClick={()=>router.back()} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold">Cancel</button><button disabled={loading} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{loading?"Saving...":"Create visit plan"}</button></div>
-  </form>;
+
+  return (
+    <form onSubmit={submit} className="space-y-6">
+      <div className="space-y-2">
+        <Label>Entity</Label>
+        <Select name="entityId" required>
+          <SelectTrigger><SelectValue placeholder="Select an entity" /></SelectTrigger>
+          <SelectContent>{entities.map(entity => <SelectItem key={entity.id} value={entity.id}>{entity.name} · {entity.segment} · {entity.region}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-2">
+        <Label>Assign to Sales</Label>
+        <Select name="assignedToId" required>
+          <SelectTrigger><SelectValue placeholder="Select a Sales account" /></SelectTrigger>
+          <SelectContent>{sales.map(user => <SelectItem key={user.id} value={user.id}>{user.name} ({user.email})</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="visit-date">Visit date</Label>
+        <Input id="visit-date" name="visitDate" type="date" required />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="visit-notes">Notes <span className="font-normal text-muted-foreground">(optional)</span></Label>
+        <Textarea id="visit-notes" name="notes" rows={4} maxLength={1000} placeholder="Add visit context..." />
+      </div>
+      {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+      <div className="flex justify-end gap-2 border-t pt-5">
+        <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
+        <Button type="submit" disabled={loading}>{loading ? "Saving..." : "Create visit plan"}</Button>
+      </div>
+    </form>
+  );
 }
