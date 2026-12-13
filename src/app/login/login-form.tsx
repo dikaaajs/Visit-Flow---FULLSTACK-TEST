@@ -5,42 +5,57 @@ import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function LoginForm() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    setLoading(true);
+    event.preventDefault(); setError(""); setLoading(true);
     const formData = new FormData(event.currentTarget);
-    const result = await signIn("credentials", {
-      email: String(formData.get("email")).trim().toLowerCase(),
-      password: String(formData.get("password")),
-      redirect: false,
-    });
-    setLoading(false);
-    if (result?.error) {
-      setError("Email atau password salah, atau akun sedang dinonaktifkan.");
-      return;
+    try {
+      const result = await signIn("credentials", {
+        email: String(formData.get("email")).trim().toLowerCase(),
+        password: String(formData.get("password")),
+        redirect: false,
+      });
+      if (result?.error) {
+        setError("Email atau password salah, atau akun sedang dinonaktifkan.");
+        return;
+      }
+      window.location.assign("/dashboard");
+    } catch {
+      setError("Tidak dapat masuk saat ini. Silakan coba kembali.");
+    } finally {
+      setLoading(false);
     }
-    window.location.assign("/dashboard");
   }
 
-  return <main className="grid min-h-screen place-items-center px-5 py-12">
-    <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/60">
-      <Link href="/" className="text-lg font-bold">visit<span className="text-blue-600">flow</span></Link>
-      <p className="mt-8 text-sm font-semibold text-blue-600">WELCOME BACK</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight">Sign in to your account</h1>
-      <p className="mt-2 text-sm leading-6 text-slate-500">Access is provided by your administrator. Public registration is disabled.</p>
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-        <label className="block text-sm font-medium text-slate-700">Email<Input name="email" type="email" autoComplete="email" placeholder="you@company.com" className="mt-2" required /></label>
-        <label className="block text-sm font-medium text-slate-700">Password<Input name="password" type="password" autoComplete="current-password" placeholder="Enter your password" className="mt-2" required /></label>
-        {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <Button type="submit" disabled={loading} className="h-12 w-full">{loading ? "Signing in..." : "Sign in"}</Button>
-      </form>
-      <p className="mt-6 text-center text-xs text-slate-400"><Link href="/" className="hover:text-blue-600">Back to home</Link></p>
-    </div>
-  </main>;
+  return (
+    <main className="grid min-h-screen place-items-center bg-muted/30 px-5 py-12">
+      <div className="w-full max-w-md space-y-5">
+        <div className="text-center">
+          <Link href="/" className="text-xl font-bold tracking-tight">visit<span className="text-primary">flow</span></Link>
+        </div>
+        <Card>
+          <CardHeader className="space-y-2">
+            <p className="text-sm font-medium text-primary">WELCOME BACK</p>
+            <CardTitle className="text-2xl">Sign in to your account</CardTitle>
+            <CardDescription>Access is provided by your administrator. Public registration is disabled.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-2"><Label htmlFor="login-email">Email</Label><Input id="login-email" name="email" type="email" autoComplete="email" placeholder="you@company.com" required /></div>
+              <div className="space-y-2"><Label htmlFor="login-password">Password</Label><Input id="login-password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required /></div>
+              {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+              <Button type="submit" disabled={loading} className="w-full">{loading ? "Signing in..." : "Sign in"}</Button>
+            </form>
+          </CardContent>
+        </Card>
+        <div className="text-center"><Button asChild variant="link" size="sm"><Link href="/">Back to home</Link></Button></div>
+      </div>
+    </main>
+  );
 }
