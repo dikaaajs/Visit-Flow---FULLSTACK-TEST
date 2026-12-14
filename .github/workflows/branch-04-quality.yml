@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
       - name: Validate Prisma schema
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/visitflow?schema=public
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/visitflow?schema=public
         run: pnpm exec prisma validate
       - name: Generate Prisma Client
         run: pnpm exec prisma generate
