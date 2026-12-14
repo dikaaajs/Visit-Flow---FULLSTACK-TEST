@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     ...(startDate || endDate ? { visitDate: { ...(startDate ? { gte: new Date(startDate.setHours(0,0,0,0)) } : {}), ...(endDate ? { lte: new Date(endDate.setHours(23,59,59,999)) } : {}) } } : {}),
   };
   const [data, total] = await Promise.all([
-    prisma.activity.findMany({ where, include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, image: true } }, createdBy: { select: { id: true, name: true } } }, orderBy: { visitDate: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.activity.findMany({ where, include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, phone: true, image: true } }, createdBy: { select: { id: true, name: true } } }, orderBy: { visitDate: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
     prisma.activity.count({ where }),
   ]);
   return NextResponse.json({ data, pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } });
