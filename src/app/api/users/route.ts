@@ -33,6 +33,6 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ message: "Invalid input", errors: parsed.error.flatten() }, { status: 400 });
   const email = parsed.data.email.toLowerCase();
   if (await prisma.user.findUnique({ where: { email } })) return NextResponse.json({ message: "Email already exists" }, { status: 409 });
-  const user = await prisma.user.create({ data: { name: parsed.data.name, email, phone: parsed.data.phone ?? null, role: parsed.data.role, passwordHash: await hash(parsed.data.password, 12) }, select: { id:true,name:true,email:true,role:true,isActive:true,image:true,createdAt:true } });
+  const user = await prisma.user.create({ data: { name: parsed.data.name, email, phone: parsed.data.phone ?? null, role: parsed.data.role, passwordHash: await hash(parsed.data.password, 12) }, select: { id:true,name:true,email:true,phone:true,role:true,isActive:true,image:true,createdAt:true } });
   return NextResponse.json({ data: user }, { status: 201 });
 }
