@@ -48,6 +48,6 @@ export async function POST(request: NextRequest) {
   ]);
   if (!entity) return NextResponse.json({ message: "Entity not found or inactive" }, { status: 400 });
   if (!assignee) return NextResponse.json({ message: "Assigned user must be an active Sales account" }, { status: 400 });
-  const activity = await prisma.activity.create({ data: { entityId: entity.id, assignedToId: assignee.id, createdById: session.user.id, visitDate: parsed.data.visitDate, notes: parsed.data.notes }, include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, image: true } } } });
+  const activity = await prisma.activity.create({ data: { entityId: entity.id, assignedToId: assignee.id, createdById: session.user.id, visitDate: parsed.data.visitDate, notes: parsed.data.notes }, include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, phone: true, image: true } } } });
   return NextResponse.json({ data: activity }, { status: 201 });
 }
