@@ -12,10 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { FilterX, MessageCircle, Pencil, Search, Trash2 } from "lucide-react";
+import { FilterX, MessageCircle, Pencil, Phone, Search, Trash2 } from "lucide-react";
 
-type ActivityRow = { id: string; entity: { id: string; name: string; segment: "B2G" | "B2B"; region: string; contactPhone: string | null }; assignedTo: { id: string; name: string; email: string; image: string | null }; visitDate: string; status: "VISITED" | "NOT_VISITED"; notes: string | null };
-type SalesOption = { id: string; name: string; email: string; image: string | null };
+type ActivityRow = { id: string; entity: { id: string; name: string; segment: "B2G" | "B2B"; region: string }; assignedTo: { id: string; name: string; email: string; phone: string | null; image: string | null }; visitDate: string; status: "VISITED" | "NOT_VISITED"; notes: string | null };
+type SalesOption = { id: string; name: string; email: string; phone: string | null; image: string | null };
 type EntityOption = { id: string; name: string };
 type Props = { initialData: ActivityRow[]; initialTotal: number; canManage: boolean; salesOptions: SalesOption[]; entityOptions: EntityOption[] };
 
@@ -82,7 +82,7 @@ export function ActivityTable({ initialData, initialTotal, canManage, salesOptio
       const response = await fetch(`/api/activities/${editing.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...editForm, visitDate: new Date(`${editForm.visitDate}T00:00:00`).toISOString() }) });
       const result = await response.json();
       if (!response.ok) { toast.error(result.message ?? "Unable to update activity."); return; }
-      setData(current => current.map(row => row.id === editing.id ? { ...row, entity: { id: result.data.entity.id, name: result.data.entity.name, segment: result.data.entity.segment, region: result.data.entity.region, contactPhone: result.data.entity.contactPhone }, assignedTo: result.data.assignedTo, visitDate: result.data.visitDate, notes: result.data.notes } : row));
+      setData(current => current.map(row => row.id === editing.id ? { ...row, entity: { id: result.data.entity.id, name: result.data.entity.name, segment: result.data.entity.segment, region: result.data.entity.region }, assignedTo: result.data.assignedTo, visitDate: result.data.visitDate, notes: result.data.notes } : row));
       toast.success("Activity updated", { description: result.data.entity.name });
       setEditing(null);
     } catch { toast.error("Unable to update activity. Please try again."); }
@@ -125,11 +125,11 @@ export function ActivityTable({ initialData, initialTotal, canManage, salesOptio
         <TableBody>{data.map(item => <TableRow key={item.id}>
           <TableCell><p className="font-medium">{item.entity.name}</p><p className="mt-1 text-xs text-muted-foreground">{item.entity.region}</p></TableCell>
           <TableCell><Badge variant="outline">{item.entity.segment}</Badge></TableCell>
-          <TableCell><div className="flex min-w-44 items-center gap-2"><Avatar size="sm"><AvatarImage src={item.assignedTo.image ?? undefined} alt={item.assignedTo.name} /><AvatarFallback>{item.assignedTo.name.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar><span className="truncate text-sm">{item.assignedTo.name}</span></div></TableCell>
+          <TableCell><div className="flex min-w-44 items-center gap-2"><Avatar size="sm"><AvatarImage src={item.assignedTo.image ?? undefined} alt={item.assignedTo.name} /><AvatarFallback>{item.assignedTo.name.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar><div className="min-w-0"><p className="truncate text-sm">{item.assignedTo.name}</p><p className="truncate text-xs text-muted-foreground">{item.assignedTo.phone ?? item.assignedTo.email}</p></div></div></TableCell>
           <TableCell className="whitespace-nowrap">{new Date(item.visitDate).toLocaleDateString("id-ID")}</TableCell>
           <TableCell><Badge variant={item.status === "VISITED" ? "default" : "secondary"}>{item.status === "VISITED" ? "Visited" : "Not visited"}</Badge></TableCell>
           <TableCell><div className="flex flex-wrap justify-end gap-1">
-            {item.entity.contactPhone && <Button asChild size="icon-sm" variant="outline" title="Contact via WhatsApp"><a href={whatsappUrl(item.entity.contactPhone)} target="_blank" rel="noopener noreferrer" aria-label={`Contact ${item.entity.name} via WhatsApp`}><MessageCircle className="size-4" /></a></Button>}
+            {item.assignedTo.phone && <><Button asChild size="icon-sm" variant="outline" title={`WhatsApp ${item.assignedTo.name}`}><a href={whatsappUrl(item.assignedTo.phone)} target="_blank" rel="noopener noreferrer" aria-label={`Contact ${item.assignedTo.name} via WhatsApp`}><MessageCircle className="size-4" /></a></Button><Button asChild size="icon-sm" variant="outline" title={`Call ${item.assignedTo.name}`}><a href={`tel:${item.assignedTo.phone.replace(/[^\d+]/g, "")}`} aria-label={`Call ${item.assignedTo.name}`}><Phone className="size-4" /></a></Button></>}
             <Button size="sm" variant="outline" onClick={() => void toggleStatus(item)}>{item.status === "VISITED" ? "Reopen" : "Mark visited"}</Button>
             {canManage && <><Button size="icon-sm" variant="outline" onClick={() => openEdit(item)} aria-label="Edit activity"><Pencil /></Button><Button size="icon-sm" variant="destructive" onClick={() => setDeleting(item)} aria-label="Delete activity"><Trash2 /></Button></>}
           </div></TableCell>
