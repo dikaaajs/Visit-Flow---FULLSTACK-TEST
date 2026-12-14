@@ -9,13 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
-type Profile = { id: string; name: string; email: string; image: string | null };
+type Profile = { id: string; name: string; email: string; phone: string; image: string | null };
 
 export function ProfileForm({ user }: { user: Profile }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
+  const [phone, setPhone] = useState(user.phone);
   const [image, setImage] = useState(user.image);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -25,7 +26,7 @@ export function ProfileForm({ user }: { user: Profile }) {
     event.preventDefault();
     setBusy(true);
     try {
-      const response = await fetch(`/api/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email }) });
+      const response = await fetch(`/api/users/${user.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, phone }) });
       const result = await response.json();
       if (!response.ok) {
         toast.error(result.message ?? "Unable to update profile.");
@@ -121,9 +122,10 @@ export function ProfileForm({ user }: { user: Profile }) {
 
       <Separator />
       <form onSubmit={saveProfile} className="space-y-4">
-        <div><h2 className="font-semibold">Personal information</h2><p className="mt-1 text-sm text-muted-foreground">Manage the name and email associated with your account.</p></div>
+        <div><h2 className="font-semibold">Personal information</h2><p className="mt-1 text-sm text-muted-foreground">Manage the name, email, and contact number associated with your account.</p></div>
         <div className="space-y-2"><Label htmlFor="profile-name">Full name</Label><Input id="profile-name" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={100} required /></div>
         <div className="space-y-2"><Label htmlFor="profile-email">Email address</Label><Input id="profile-email" type="email" value={email} onChange={e => setEmail(e.target.value)} required /></div>
+        <div className="space-y-2"><Label htmlFor="profile-phone">Phone / WhatsApp</Label><Input id="profile-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+62 812-3456-7890" /></div>
         <Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save profile"}</Button>
       </form>
 
