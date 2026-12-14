@@ -17,7 +17,7 @@ export default async function ProfilePage() {
       </header>
       <Card>
         <CardHeader><CardTitle>Account details</CardTitle><CardDescription>These details are used across your Visit Flow workspace.</CardDescription></CardHeader>
-        <CardContent><ProfileForm user={{ id: session.user.id, name: session.user.name ?? "", email: session.user.email ?? "", image: session.user.image ?? null }} /></CardContent>
+        <CardContent><ProfileForm user={{ id: session.user.id, name: session.user.name ?? "", email: session.user.email ?? "", phone: session.user.phone ?? "", image: session.user.image ?? null }} /></CardContent>
       </Card>
     </div>
   );
