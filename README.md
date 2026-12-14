@@ -8,6 +8,7 @@ Prototype aplikasi web full-stack untuk merencanakan, mencatat, dan memantau akt
 
 - [Fitur](#fitur)
 - [Teknologi dan alasan pemilihan](#teknologi-dan-alasan-pemilihan)
+- [Kontribusi dan proses pengembangan](#kontribusi-dan-proses-pengembangan)
 - [Persyaratan](#persyaratan)
 - [Persiapan Supabase](#persiapan-supabase)
 - [Instalasi dan menjalankan aplikasi](#instalasi-dan-menjalankan-aplikasi)
@@ -397,17 +398,46 @@ Gambaran folder utama:
 - **Belum untuk produksi:** sebelum digunakan secara nyata, lakukan audit keamanan, rotasi kredensial demo, evaluasi kebijakan akses Storage, backup database, dan pengujian beban.
 - **Batasan fitur:** belum tersedia alur reset password melalui email, registrasi publik, integrasi CRM eksternal, notifikasi email, atau integrasi peta.
 
+## Kontribusi dan proses pengembangan
+
+Proyek ini dikerjakan dengan pendekatan **AI-assisted software development**. AI dimanfaatkan secara aktif untuk mempercepat proses analisis, eksplorasi solusi, implementasi, dan debugging. Namun, arah pengembangan, prioritas fitur, keputusan teknis, integrasi, serta verifikasi hasil tetap dikendalikan oleh developer.
+
+### Kontribusi utama
+
+- **Requirement analysis:** menerjemahkan kebutuhan tes menjadi alur kerja, fitur, aturan bisnis, dan kriteria penerimaan yang lebih terstruktur.
+- **Full-stack implementation:** mengembangkan alur frontend dan backend dalam Next.js, termasuk halaman dashboard, komponen interaktif, Route Handler API, validasi request, serta integrasi database.
+- **Database & data integrity:** merancang relasi Prisma, mengelola migrasi, seed data, dan memperbaiki penempatan field agar sesuai dengan kepemilikan data. Contohnya, nomor telepon ditempatkan pada akun User karena kontak yang ditampilkan adalah Sales yang ditugaskan.
+- **Authentication & authorization:** menerapkan autentikasi, role `ADMIN`/`MANAGER`/`SALES`, dan pemeriksaan izin di sisi server.
+- **UI/UX implementation:** membangun dan menyesuaikan komponen menggunakan shadcn/ui melalui CLI dengan preset proyek, serta memanfaatkan Animate UI/Motion dan Sonner untuk interaksi, transisi, dan feedback. Tampilan juga disesuaikan untuk berbagai ukuran layar.
+- **Quality assurance:** menjalankan typecheck, lint, unit test, Prisma validation/generation, production build, serta pengujian alur berdasarkan role.
+- **Engineering workflow:** mengelola perubahan secara bertahap menggunakan branch, commit, Pull Request, dan GitHub Actions untuk membantu menjaga kualitas setiap iterasi.
+
 ## Penggunaan AI
 
-AI digunakan sebagai alat bantu selama proses pengerjaan, terutama untuk:
+AI digunakan secara intensif sebagai rekan bantu teknis selama pengembangan, bukan hanya untuk menghasilkan potongan kode. Pemanfaatannya mencakup:
 
-- Menganalisis kebutuhan dan memecah requirement menjadi fitur.
-- Membantu perancangan struktur aplikasi, skema database, dan kontrak API.
-- Membantu implementasi komponen frontend, route handler backend, validasi, dan autentikasi.
-- Membantu menyusun serta memperbaiki unit test dan konfigurasi quality check.
-- Membantu debugging, review perubahan, dan penyusunan dokumentasi.
+- **Analisis requirement:** memecah instruksi menjadi fitur, alur pengguna, aturan bisnis, dan acceptance criteria.
+- **Perancangan teknis:** mengeksplorasi struktur aplikasi, relasi database, kontrak API, validasi, autentikasi, dan pembagian tanggung jawab frontend/backend.
+- **Implementasi:** membantu membuat dan menyempurnakan komponen React, halaman Next.js, Route Handler, query Prisma, migrasi database, unit test, serta dokumentasi.
+- **UI development:** membantu penggunaan dan penyesuaian komponen shadcn/ui melalui CLI, termasuk penerapan preset, responsive layout, animasi, dan notifikasi.
+- **Debugging:** menganalisis error dari TypeScript, Prisma, API, build, dan runtime dengan konteks kode terkait, lalu menguji perbaikannya secara iteratif.
+- **Code review & refinement:** mengevaluasi alternatif solusi, potensi edge case, konsistensi data, akses berdasarkan role, dan dampak perubahan terhadap fitur lain.
 
-**Estimasi kontribusi AI: sekitar 90% dari proses implementasi dan penulisan kode.** Pengembang tetap melakukan pengarahan kebutuhan, konfigurasi project dan Supabase, pemeriksaan hasil, pengujian, serta review dan keputusan akhir. Persentase ini merupakan estimasi kontribusi proses, bukan pengukuran otomatis jumlah baris kode.
+### Workflow AI-assisted
+
+1. Memberikan konteks requirement, struktur proyek, dan hasil yang diharapkan.
+2. Meminta AI menganalisis masalah serta mengusulkan beberapa pendekatan teknis.
+3. Mengimplementasikan perubahan secara bertahap agar ruang lingkup dan dampaknya mudah diperiksa.
+4. Meninjau diff dan menyesuaikan output AI dengan pola serta kebutuhan proyek.
+5. Menjalankan typecheck, lint, unit test, Prisma checks, dan production build.
+6. Menguji alur aplikasi, memperbaiki temuan, lalu menyimpan perubahan melalui commit dan Pull Request.
+
+### Tanggung jawab developer
+
+AI berkontribusi besar dalam mempercepat penulisan kode dan eksplorasi solusi. Meski demikian, output AI tidak langsung dianggap benar atau diterapkan tanpa pemeriksaan. Developer tetap bertanggung jawab atas pemahaman requirement, arahan teknis, keputusan arsitektur, integrasi, pemeriksaan keamanan dan data, pengujian, serta keputusan akhir atas setiap perubahan.
+
+Pendekatan ini menjadikan AI sebagai **productivity multiplier**: membantu mempercepat pekerjaan repetitif dan memperluas eksplorasi teknis, sementara kualitas dan keputusan engineering tetap menjadi tanggung jawab developer.
+
 
 ## Informasi Pengumpulan
 
