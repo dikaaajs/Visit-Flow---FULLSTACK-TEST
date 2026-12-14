@@ -1,122 +1,328 @@
 # Visit Flow
 
-Prototype full-stack manajemen rencana dan aktivitas kunjungan untuk tes rekrutmen Software Developer. Seluruh data demo bersifat fiktif dan tidak terhubung dengan sistem internal Mabel.
+Prototype aplikasi web full-stack untuk merencanakan, mencatat, dan memantau aktivitas kunjungan tim lapangan. Proyek ini dibuat untuk memenuhi **Tes Rekrutmen Software Developer – Prototype Manajemen Kunjungan**.
 
-## Tech stack
+> Seluruh nama pengguna, entitas, dan aktivitas pada aplikasi merupakan data fiktif untuk kebutuhan demonstrasi. Proyek ini tidak menggunakan kode, data, desain, API, kredensial, maupun resource internal MabelHub.
 
-- Next.js 16 App Router, React 19.2, TypeScript
-- Tailwind CSS v4 with shadcn/ui configuration and Lucide icons
-- Supabase PostgreSQL and Supabase Storage
-- Prisma ORM
-- Auth.js v5 Credentials with JWT sessions and bcrypt password hashing
-- Zod validation and Vitest
+## Daftar Isi
 
-## Requirements
+- [Fitur](#fitur)
+- [Teknologi dan alasan pemilihan](#teknologi-dan-alasan-pemilihan)
+- [Persyaratan](#persyaratan)
+- [Persiapan Supabase](#persiapan-supabase)
+- [Instalasi dan menjalankan aplikasi](#instalasi-dan-menjalankan-aplikasi)
+- [Akun demo](#akun-demo)
+- [Hak akses pengguna](#hak-akses-pengguna)
+- [API](#api)
+- [Pengujian](#pengujian)
+- [Struktur proyek](#struktur-proyek)
+- [Keputusan teknis dan batasan](#keputusan-teknis-dan-batasan)
+- [Penggunaan AI](#penggunaan-ai)
 
-- Node.js 20.19+
-- npm
-- Supabase project with PostgreSQL
-- Supabase Storage bucket named `profile-avatars`
-- Environment variables copied from `.env.example`
+## Fitur
 
-## Local setup
+### Autentikasi dan hak akses
+- Login menggunakan email dan password.
+- Registrasi publik tidak tersedia; akun dikelola oleh Admin.
+- Halaman dashboard dan endpoint API dilindungi autentikasi serta pemeriksaan role di sisi server.
+- Role yang tersedia: `ADMIN`, `MANAGER`, dan `SALES`.
 
-1. Clone this repository and install packages:
+### Manajemen rencana dan aktivitas kunjungan
+- Menampilkan entitas, segmen, wilayah, tanggal kunjungan, Sales yang ditugaskan, dan status.
+- Status kunjungan: `NOT_VISITED` dan `VISITED`.
+- Pencarian aktivitas berdasarkan nama entitas.
+- Filter segmen `B2G`/`B2B`, status, tanggal mulai, dan tanggal akhir dapat digunakan bersamaan.
+- Filter tanggal menggunakan rentang inklusif, termasuk tanggal awal dan akhir.
+- Pagination, indikator loading, pesan error, dan empty state.
+- Membuat rencana kunjungan dan menetapkan Sales dari daftar akun aktif.
+- Mengubah data rencana, mencatat status kunjungan, serta menghapus aktivitas sesuai hak akses.
+- Ringkasan dashboard menggunakan data aktivitas dari backend.
 
-   ```bash
-   npm install
-   ```
+### Manajemen entitas dan Sales
+- Master data entitas dengan jenis, segmen, dan wilayah.
+- Pencarian dan pemilihan entitas menghindari duplikasi berdasarkan kombinasi nama dan jenis.
+- API entitas mendukung pencarian dan filter segmen serta dapat menggunakan riwayat kunjungan sebagai fallback pilihan.
+- Admin dapat menambah, mengubah, mengaktifkan, menonaktifkan, dan menghapus entitas.
+- Entitas yang masih memiliki riwayat kunjungan tidak dapat dihapus agar histori tetap terjaga; gunakan nonaktifkan.
+- Informasi nomor telepon entitas dapat digunakan untuk membuka percakapan WhatsApp.
+- Aktivitas menampilkan Sales yang ditugaskan, termasuk foto profil jika tersedia.
 
-2. Configure your Supabase database connection in `.env`. Use the Session Pooler URL for `DATABASE_URL` and the direct connection for `DIRECT_URL`. Generate an Auth.js secret with:
+### Profil dan pengguna
+- Admin dapat mengelola akun, role, dan status aktif pengguna.
+- Pengguna dapat memperbarui profil, mengganti password, dan mengunggah foto profil.
+- Upload foto profil menggunakan Supabase Storage.
 
-   ```bash
-   npx auth secret
-   ```
+## Teknologi dan alasan pemilihan
 
-3. Create the public avatar bucket by running the SQL in `supabase/setup-storage.sql` in Supabase SQL Editor. Public read access is intentional for profile photos; uploads are performed through a server route after session validation. Never expose `SUPABASE_SECRET_KEY` in browser code or commit `.env`.
+| Teknologi / Library | Penggunaan dan alasan |
+| --- | --- |
+| Next.js App Router | Satu aplikasi untuk halaman frontend dan Route Handler API backend, sehingga alur pengembangan dan integrasi lebih sederhana. |
+| React 19 | Membangun antarmuka berbasis komponen dan state interaktif. |
+| TypeScript | Membantu menjaga konsistensi tipe data antara UI, validasi, dan API. |
+| Tailwind CSS v4 | Styling responsif dengan utility class dan konfigurasi desain yang konsisten. |
+| shadcn/ui + Radix UI | Komponen UI yang dapat dikustomisasi dan memiliki fondasi aksesibilitas. |
+| Remix Icon / Lucide React | Ikon navigasi dan aksi antarmuka. |
+| Animate UI / Motion | Animasi transisi dan interaksi agar pengalaman penggunaan lebih jelas. |
+| Sonner | Menampilkan notifikasi hasil aksi seperti tambah, ubah, dan hapus data. |
+| Supabase PostgreSQL | Database relasional terkelola untuk menyimpan akun, entitas, dan aktivitas. |
+| Supabase Storage | Penyimpanan foto profil pengguna. |
+| Prisma ORM | Akses database bertipe, pengelolaan skema, migrasi, dan seed data. |
+| Auth.js v5 | Mengelola autentikasi dan sesi pengguna. |
+| bcryptjs | Melakukan hashing password sebelum disimpan ke database. |
+| Zod | Validasi data masuk agar aturan input diterapkan di sisi server. |
+| React Hook Form | Mengelola state dan validasi form di sisi frontend. |
+| Vitest | Menjalankan unit test untuk aturan bisnis dan fungsi yang diuji. |
 
-4. Apply the committed Prisma migration and seed fictional demo data:
+Frontend dan backend berada dalam satu proyek Next.js. Data utama tidak disimpan sebagai state permanen di browser; halaman mengambil dan mengubah data melalui API server yang terhubung ke PostgreSQL.
 
-   ```bash
-   npx prisma generate
-   npx prisma migrate deploy
-   npm run db:seed
-   ```
+## Persyaratan
 
-5. Start the application:
+Pastikan perangkat sudah memiliki:
 
-   ```bash
-   npm run dev
-   ```
+- **Node.js 20.19 atau lebih baru**.
+- **npm**.
+- Git.
+- Akun dan project Supabase.
+- Database PostgreSQL pada project Supabase.
 
-   Open http://localhost:3000.
-
-### shadcn/ui
-
-The repository includes shadcn configuration at `components.json`. To add or regenerate shadcn components in your local working copy, use the setup commands requested for this project:
+Periksa instalasi Node.js dan npm:
 
 ```bash
-npx skills add shadcn/ui
-npx shadcn@latest init --preset b5X7wQHi30 --template next --pointer
+node -v
+npm -v
 ```
 
-Review the generated changes before committing them because the app already contains its own Tailwind styling.
+## Persiapan Supabase
 
-## Demo accounts
+1. Buat project baru di [Supabase](https://supabase.com/).
+2. Buka menu **Project Settings → API** untuk mendapatkan Project URL dan Secret Key.
+3. Buka bagian koneksi database untuk mendapatkan connection string:
+   - `DATABASE_URL`: gunakan connection string Session Pooler jika menjalankan aplikasi pada lingkungan yang membutuhkan connection pooling.
+   - `DIRECT_URL`: gunakan koneksi langsung database untuk proses migrasi Prisma.
+4. Buat file `.env` di root proyek berdasarkan `.env.example`.
 
-After running the seed, use password `VisitFlowDemo!2026` with these accounts:
+Contoh konfigurasi:
 
-| Role | Email |
+```env
+# Supabase PostgreSQL
+DATABASE_URL="postgresql://postgres.[PROJECT-REF]:[PASSWORD]@[POOLER-HOST]:6543/postgres?pgbouncer=true&connection_limit=1"
+DIRECT_URL="postgresql://postgres:[PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres"
+
+# Supabase Storage
+NEXT_PUBLIC_SUPABASE_URL="https://[PROJECT-REF].supabase.co"
+SUPABASE_SECRET_KEY="[SUPABASE_SECRET_KEY]"
+
+# Auth.js
+AUTH_SECRET="[GENERATE_SECRET]"
+AUTH_URL="http://localhost:3000"
+
+# App
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+```
+
+Ganti seluruh placeholder dengan nilai dari project Supabase milik sendiri. Jangan menggunakan tanda kurung siku sebagai nilai sebenarnya.
+
+Buat secret Auth.js dengan perintah:
+
+```bash
+npx auth secret
+```
+
+Salin secret yang dihasilkan ke `AUTH_SECRET`.
+
+### Menyiapkan Supabase Storage
+
+1. Buka **SQL Editor** pada dashboard Supabase.
+2. Jalankan isi file `supabase/setup-storage.sql`.
+3. Script tersebut menyiapkan bucket `profile-avatars` yang digunakan untuk foto profil.
+
+`SUPABASE_SECRET_KEY` hanya boleh digunakan di server. Jangan menambahkan prefix `NEXT_PUBLIC_` pada secret key dan jangan mengunggah file `.env` ke GitHub.
+
+## Instalasi dan menjalankan aplikasi
+
+Jalankan perintah berikut dari direktori utama repository.
+
+### 1. Clone repository
+
+```bash
+git clone https://github.com/dikaaajs/Visit-Flow---FULLSTACK-TEST.git
+cd Visit-Flow---FULLSTACK-TEST
+```
+
+### 2. Install dependency
+
+```bash
+npm install
+```
+
+### 3. Siapkan environment
+
+Buat file `.env` dan isi variabel sesuai bagian [Persiapan Supabase](#persiapan-supabase).
+
+### 4. Generate Prisma Client
+
+```bash
+npx prisma generate
+```
+
+### 5. Jalankan migrasi database
+
+```bash
+npx prisma migrate deploy
+```
+
+Perintah ini menerapkan seluruh migrasi yang tersedia di folder `prisma/migrations` ke database.
+
+### 6. Isi database dengan data demo
+
+```bash
+npm run db:seed
+```
+
+Seed membuat akun demo, 20 entitas fiktif, dan 30 aktivitas kunjungan. Perintah seed dapat dijalankan kembali untuk memperbarui data demo yang dikelola oleh seed.
+
+### 7. Jalankan development server
+
+```bash
+npm run dev
+```
+
+Buka [http://localhost:3000](http://localhost:3000) pada browser.
+
+### Perintah npm yang tersedia
+
+| Perintah | Fungsi |
 | --- | --- |
-| Admin | admin@visitflow.demo |
-| Manager | manager@visitflow.demo |
-| Sales | sales1@visitflow.demo |
-| Sales | sales2@visitflow.demo |
-| Sales | sales3@visitflow.demo |
-| Sales | sales4@visitflow.demo |
-| Sales | sales5@visitflow.demo |
+| `npm run dev` | Menjalankan development server. |
+| `npm run build` | Generate Prisma Client dan membuat production build. |
+| `npm run start` | Menjalankan hasil production build. |
+| `npm run lint` | Menjalankan ESLint. |
+| `npm run typecheck` | Memeriksa tipe TypeScript. |
+| `npm test` | Menjalankan unit test satu kali menggunakan Vitest. |
+| `npm run test:watch` | Menjalankan Vitest dalam mode watch. |
+| `npm run db:generate` | Generate Prisma Client. |
+| `npm run db:migrate` | Membuat dan menerapkan migrasi saat pengembangan. |
+| `npm run db:deploy` | Menerapkan migrasi yang sudah tersedia. |
+| `npm run db:seed` | Mengisi database dengan data demo. |
+| `npm run db:studio` | Membuka Prisma Studio untuk melihat data database. |
 
-Change demo passwords before any public deployment. Seeded users and entities are fictional.
+## Akun demo
 
-## Roles and permissions
+Gunakan password berikut untuk seluruh akun demo:
 
-- **ADMIN**: manage user accounts and roles, manage entity master data, view and update all visit activities.
-- **MANAGER**: view and manage all visit activities, create plans and assign them to active Sales accounts; cannot manage users or master entities.
-- **SALES**: view and update only activities assigned to their account; update their own profile, avatar, and password.
+```text
+VisitFlowDemo!2026
+```
 
-Permissions are enforced in server-side route handlers and protected page loaders. Hiding a button in the UI is not treated as authorization. Inactive users are rejected by refreshed JWT identity checks.
+| Role | Email | Nama |
+| --- | --- | --- |
+| Admin | `admin@visitflow.demo` | Alya Putri |
+| Manager | `manager@visitflow.demo` | Bima Pratama |
+| Sales | `sales1@visitflow.demo` | Citra Lestari |
+| Sales | `sales2@visitflow.demo` | Daffa Ramadhan |
+| Sales | `sales3@visitflow.demo` | Eka Saputra |
+| Sales | `sales4@visitflow.demo` | Farah Nabila |
+| Sales | `sales5@visitflow.demo` | Gilang Prakoso |
 
-## Features
+Akun tersebut hanya untuk pengujian lokal. Jangan menggunakan password demo untuk lingkungan produksi.
 
-- Protected login; public registration is disabled.
-- Role-aware dashboard and summary cards.
-- Entity directory with B2G/B2B segment and historical fallback in the entity API.
-- Admin entity creation and activation/deactivation.
-- Visit planning assigned to an existing active Sales account (never free-text).
-- Activity search, segment/status filters, inclusive date range, and pagination.
-- Sales visibility restricted to assigned activities; Sales can update their own visit status.
-- Admin account creation, role changes, activation/deactivation, and self-lockout protection.
-- Own profile name/email update, password change, and Supabase Storage avatar upload (JPG/PNG/WebP, max 2 MB).
-- Soft deactivation instead of deleting users or entities referenced by historical activity.
+## Hak akses pengguna
 
-## API overview
+| Fitur | Admin | Manager | Sales |
+| --- | :---: | :---: | :---: |
+| Melihat ringkasan dashboard | Ya | Ya | Ya |
+| Melihat seluruh aktivitas | Ya | Ya | Tidak |
+| Melihat aktivitas yang ditugaskan | Ya | Ya | Ya |
+| Membuat rencana kunjungan | Ya | Ya | Tidak |
+| Mengubah dan menghapus aktivitas | Ya | Ya | Tidak |
+| Memperbarui status kunjungan sendiri | Ya | Ya | Ya |
+| Mengelola master entitas | Ya | Tidak | Tidak |
+| Mengelola akun dan role pengguna | Ya | Tidak | Tidak |
+| Mengubah profil dan foto sendiri | Ya | Ya | Ya |
+| Mengganti password sendiri | Ya | Ya | Ya |
 
-- `GET /api/health`
-- `GET /api/entities`
-- `POST /api/entities` (Admin)
-- `PATCH /api/entities/:id` (Admin)
-- `GET /api/activities` (search, segment, status, inclusive date range, pagination)
-- `POST /api/activities` (Admin/Manager)
-- `PATCH /api/activities/:id` (Admin/Manager or assigned Sales)
-- `GET|POST /api/users` (Admin)
-- `PATCH /api/users/:id` (Admin or own profile)
-- `POST|DELETE /api/users/:id/avatar` (own profile only)
-- `PATCH /api/users/:id/password` (own profile only)
-- `GET /api/dashboard/summary`
+Pemeriksaan izin dilakukan di backend. Pembatasan tombol pada frontend hanya membantu pengalaman penggunaan dan bukan satu-satunya mekanisme keamanan.
 
-All endpoints except `GET /api/health` and Auth.js handlers require an active authenticated session.
+## API
 
-## Tests and quality checks
+API menggunakan Next.js Route Handlers. Seluruh endpoint di bawah ini menggunakan prefix `/api`.
+
+### Health check
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET | `/api/health` | Memeriksa status aplikasi/API. |
+
+### Entitas
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET | `/api/entities` | Mengambil daftar entitas; mendukung pencarian dan filter segmen. |
+| POST | `/api/entities` | Menambahkan entitas (Admin). |
+| PATCH | `/api/entities/:id` | Mengubah data atau status aktif entitas (Admin). |
+| DELETE | `/api/entities/:id` | Menghapus entitas jika belum memiliki riwayat aktivitas (Admin). |
+
+Contoh query:
+
+```http
+GET /api/entities?segment=B2G&search=pendidikan
+```
+
+### Aktivitas kunjungan
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET | `/api/activities` | Mengambil daftar aktivitas dengan pencarian, filter, dan pagination. |
+| POST | `/api/activities` | Membuat rencana kunjungan (Admin/Manager). |
+| PATCH | `/api/activities/:id` | Mengubah data aktivitas atau status sesuai hak akses. |
+| DELETE | `/api/activities/:id` | Menghapus aktivitas (Admin/Manager). |
+
+Contoh filter gabungan:
+
+```http
+GET /api/activities?segment=B2G&status=VISITED&from=2026-03-01&to=2026-03-31&search=melati
+```
+
+Contoh membuat rencana kunjungan:
+
+```http
+POST /api/activities
+Content-Type: application/json
+
+{
+  "entityId": "entity-id",
+  "assignedToId": "sales-user-id",
+  "visitDate": "2026-03-15",
+  "notes": "Pertemuan awal"
+}
+```
+
+Contoh memperbarui status:
+
+```http
+PATCH /api/activities/activity-id
+Content-Type: application/json
+
+{
+  "status": "VISITED"
+}
+```
+
+### Pengguna dan dashboard
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET / POST | `/api/users` | Melihat dan membuat akun pengguna (Admin). |
+| PATCH | `/api/users/:id` | Mengubah pengguna oleh Admin atau memperbarui profil sendiri. |
+| POST / DELETE | `/api/users/:id/avatar` | Mengunggah atau menghapus foto profil sendiri. |
+| PATCH | `/api/users/:id/password` | Mengubah password sendiri. |
+| GET | `/api/dashboard/summary` | Mengambil data ringkasan dashboard. |
+
+Selain health check dan endpoint autentikasi Auth.js, endpoint API memerlukan sesi pengguna yang aktif. Detail payload dan validasi mengikuti implementasi route handler pada source code.
+
+## Pengujian
+
+Jalankan semua pemeriksaan berikut sebelum mengumpulkan hasil:
 
 ```bash
 npm run typecheck
@@ -125,23 +331,83 @@ npm test
 npm run build
 ```
 
-GitHub Actions runs the same checks on pushes to `main` and `feat/**` branches and on pull requests to `main`.
+Keterangan:
 
-## Dependency audit
+- **Typecheck** memeriksa kesalahan tipe TypeScript.
+- **Lint** memeriksa konsistensi dan potensi masalah pada kode.
+- **Unit test** dijalankan menggunakan Vitest.
+- **Build** memastikan aplikasi dapat dikompilasi untuk production.
 
-The latest CI audit reports four high-severity advisories in the Prisma 6 CLI development-tool dependency tree. The automated fix requires a Prisma 7 major migration, so it was not applied blindly because that changes the Prisma client and database configuration. The Prisma CLI is a development dependency; re-check the audit and plan the Prisma 7 migration before production use.
+GitHub Actions pada repository juga menjalankan pemeriksaan kualitas tersebut, termasuk validasi dan generate Prisma.
 
-## Limitations
+### Skenario pengujian manual yang disarankan
 
-- No password reset email flow or public registration; account creation is Admin-managed.
-- Avatar bucket is public-read by design. Do not upload sensitive images.
-- No external CRM, maps, email, or notification integration.
-- Run the checks above and configure a real Supabase project before treating the prototype as production-ready.
+1. Login menggunakan masing-masing role dan pastikan halaman yang dapat diakses sesuai hak akses.
+2. Buka daftar aktivitas, lalu coba pencarian nama entitas.
+3. Terapkan filter segmen, status, tanggal mulai, dan tanggal akhir secara bersamaan.
+4. Pastikan tanggal awal dan akhir tetap termasuk dalam hasil filter.
+5. Gunakan kombinasi filter yang tidak memiliki hasil dan periksa empty state.
+6. Buat rencana kunjungan dengan entitas, tanggal, dan Sales yang valid.
+7. Coba mengirim form tanpa field wajib dan pastikan pesan validasi muncul.
+8. Ubah status aktivitas menjadi `VISITED`, lalu muat ulang halaman untuk memastikan perubahan tersimpan.
+9. Login sebagai Sales dan pastikan Sales hanya dapat mengakses aktivitas yang ditugaskan kepadanya.
+10. Uji tambah, ubah, nonaktifkan, dan hapus entitas menggunakan akun Admin.
+11. Pastikan entitas yang memiliki riwayat aktivitas tidak dapat dihapus.
+12. Uji edit dan hapus aktivitas sesuai role.
+13. Uji shortcut WhatsApp jika entitas memiliki nomor telepon.
+14. Uji pembaruan profil, password, dan upload foto profil.
 
-## AI usage disclosure
+## Struktur proyek
 
-AI assistance was used extensively for requirements analysis, architecture, code scaffolding and implementation, validation, test drafting, and documentation. Approximate AI contribution to the initial implementation: **90%**. Human review, Supabase configuration, local verification, and final assessment decisions remain the developer's responsibility. Update this statement if the actual workflow differs.
+Gambaran folder utama:
 
-## Assessment data
+```text
+.
+├── prisma/
+│   ├── migrations/       # Riwayat migrasi database
+│   ├── schema.prisma     # Skema model dan relasi
+│   └── seed.ts           # Data demo fiktif
+├── public/               # Asset statis
+├── src/
+│   ├── app/
+│   │   ├── api/          # Backend API / Route Handlers
+│   │   ├── dashboard/    # Halaman dashboard dan fitur utama
+│   │   └── ...           # Halaman autentikasi dan halaman lain
+│   ├── components/       # Komponen UI
+│   └── lib/              # Utilitas, validasi, dan konfigurasi
+├── supabase/
+│   └── setup-storage.sql # Setup bucket Supabase Storage
+├── .env.example          # Template environment variable
+└── package.json
+```
 
-All seeded users, organizations, and visit records are fictional. No internal MabelHub data, credentials, APIs, or resources are used.
+## Keputusan teknis dan batasan
+
+- **Satu codebase full-stack:** Next.js menangani UI dan API sehingga tidak perlu menjalankan server frontend dan backend secara terpisah.
+- **Database relasional:** PostgreSQL dipilih untuk menjaga relasi antara pengguna, entitas, dan aktivitas kunjungan.
+- **Validasi backend:** data dari request divalidasi sebelum diproses atau disimpan.
+- **Hak akses server-side:** role dan kepemilikan aktivitas diperiksa di endpoint, bukan hanya melalui komponen UI.
+- **Histori data:** penghapusan entitas yang masih direferensikan aktivitas ditolak. Penonaktifan menjadi pilihan agar data historis tidak hilang.
+- **Data demo:** seed menyediakan data fiktif untuk pengujian lokal; bukan data operasional sungguhan.
+- **Penyimpanan:** PostgreSQL Supabase digunakan untuk data utama dan Supabase Storage untuk foto profil. Aplikasi tidak mengandalkan penyimpanan sementara di memori sebagai sumber data utama.
+- **Belum untuk produksi:** sebelum digunakan secara nyata, lakukan audit keamanan, rotasi kredensial demo, evaluasi kebijakan akses Storage, backup database, dan pengujian beban.
+- **Batasan fitur:** belum tersedia alur reset password melalui email, registrasi publik, integrasi CRM eksternal, notifikasi email, atau integrasi peta.
+
+## Penggunaan AI
+
+AI digunakan sebagai alat bantu selama proses pengerjaan, terutama untuk:
+
+- Menganalisis kebutuhan dan memecah requirement menjadi fitur.
+- Membantu perancangan struktur aplikasi, skema database, dan kontrak API.
+- Membantu implementasi komponen frontend, route handler backend, validasi, dan autentikasi.
+- Membantu menyusun serta memperbaiki unit test dan konfigurasi quality check.
+- Membantu debugging, review perubahan, dan penyusunan dokumentasi.
+
+**Estimasi kontribusi AI: sekitar 90% dari proses implementasi dan penulisan kode.** Pengembang tetap melakukan pengarahan kebutuhan, konfigurasi project dan Supabase, pemeriksaan hasil, pengujian, serta review dan keputusan akhir. Persentase ini merupakan estimasi kontribusi proses, bukan pengukuran otomatis jumlah baris kode.
+
+## Informasi Pengumpulan
+
+- Repository: https://github.com/dikaaajs/Visit-Flow---FULLSTACK-TEST
+- Aplikasi dijalankan secara lokal; deployment publik tidak diperlukan sesuai instruksi tes.
+- Gunakan akun demo pada bagian [Akun demo](#akun-demo) untuk proses review.
+- Pastikan repository dapat diakses oleh reviewer dan jangan mengunggah file `.env`, secret, atau kredensial pribadi.
