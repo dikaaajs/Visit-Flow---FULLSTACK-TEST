@@ -102,7 +102,7 @@ export function EntityManagement({ initialEntities, isAdmin }: { initialEntities
   return (
     <div className="space-y-5">
       {isAdmin && <div className="flex justify-end"><Button onClick={() => { setForm(emptyForm); setShowForm(value => !value); }} variant={showForm ? "outline" : "default"}>{showForm ? <X data-icon="inline-start" /> : <Plus data-icon="inline-start" />}{showForm ? "Close form" : "Add entity"}</Button></div>}
-      {showForm && isAdmin && <Card><CardContent className="pt-6"><form onSubmit={create} className="space-y-5"><FormFields /><div className="flex justify-end"><Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save entity"}</Button></div></form></CardContent></Card>}
+      {showForm && isAdmin && <Card><CardContent className="pt-6"><form onSubmit={create} className="space-y-5">{FormFields()}<div className="flex justify-end"><Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save entity"}</Button></div></form></CardContent></Card>}
       <Card><CardContent className="p-0"><Table>
         <TableHeader><TableRow><TableHead>Entity</TableHead><TableHead>Type</TableHead><TableHead>Segment</TableHead><TableHead>Region</TableHead>{isAdmin && <TableHead className="text-right">Actions</TableHead>}</TableRow></TableHeader>
         <TableBody>
@@ -116,7 +116,7 @@ export function EntityManagement({ initialEntities, isAdmin }: { initialEntities
       </Table></CardContent></Card>
 
       <Dialog open={!!editing} onOpenChange={open => { if (!open) setEditing(null); }}>
-        <DialogContent className="max-w-2xl"><DialogHeader><DialogTitle>Edit entity</DialogTitle><DialogDescription>Update organization details and its WhatsApp contact number.</DialogDescription></DialogHeader><form onSubmit={update} className="space-y-5"><FormFields /><DialogFooter><Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save changes"}</Button></DialogFooter></form></DialogContent>
+        <DialogContent className="max-w-2xl"><DialogHeader><DialogTitle>Edit entity</DialogTitle><DialogDescription>Update organization details and its WhatsApp contact number.</DialogDescription></DialogHeader><form onSubmit={update} className="space-y-5">{FormFields()}<DialogFooter><Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save changes"}</Button></DialogFooter></form></DialogContent>
       </Dialog>
       <AlertDialog open={!!deleting} onOpenChange={open => { if (!open) setDeleting(null); }}>
         <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete entity?</AlertDialogTitle><AlertDialogDescription>This permanently deletes {deleting?.name}. Entities with visit history cannot be deleted; deactivate them instead.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel><AlertDialogAction disabled={busy} variant="destructive" onClick={event => { event.preventDefault(); void remove(); }}>Delete entity</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
