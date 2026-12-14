@@ -6,6 +6,7 @@ Prototype aplikasi web full-stack untuk merencanakan, mencatat, dan memantau akt
 
 ## Daftar Isi
 
+- [Demo online](#demo-online)
 - [Fitur](#fitur)
 - [Teknologi dan alasan pemilihan](#teknologi-dan-alasan-pemilihan)
 - [Kontribusi dan proses pengembangan](#kontribusi-dan-proses-pengembangan)
@@ -19,6 +20,14 @@ Prototype aplikasi web full-stack untuk merencanakan, mencatat, dan memantau akt
 - [Struktur proyek](#struktur-proyek)
 - [Keputusan teknis dan batasan](#keputusan-teknis-dan-batasan)
 - [Penggunaan AI](#penggunaan-ai)
+
+## Demo online
+
+- **Live Demo:** https://visit-flow-dika.vercel.app/
+- **Deployment:** Aplikasi telah di-deploy menggunakan [Vercel](https://vercel.com/).
+- **Source Code:** Perubahan terbaru telah di-merge ke branch `main`.
+
+Reviewer dapat mencoba aplikasi melalui live demo di atas. Untuk menjalankan aplikasi secara lokal, ikuti panduan instalasi dan konfigurasi pada README ini.
 
 ## Fitur
 
@@ -148,8 +157,8 @@ Jalankan perintah berikut dari direktori utama repository.
 ### 1. Clone repository
 
 ```bash
-git clone https://github.com/dikaaajs/Visit-Flow---FULLSTACK-TEST.git
-cd Visit-Flow---FULLSTACK-TEST
+git clone https://github.com/dikaaajs/Visit-Flow-FULLSTACK-TEST.git
+cd Visit-Flow-FULLSTACK-TEST
 ```
 
 ### 2. Install dependency
@@ -443,7 +452,9 @@ Pendekatan ini menjadikan AI sebagai **productivity multiplier**: membantu mempe
 
 ## Informasi Pengumpulan
 
-- Repository: https://github.com/dikaaajs/Visit-Flow---FULLSTACK-TEST
-- Aplikasi dijalankan secara lokal; deployment publik tidak diperlukan sesuai instruksi tes.
+- Repository: https://github.com/dikaaajs/Visit-Flow-FULLSTACK-TEST
+- Live Demo: https://visit-flow-dika.vercel.app/ (di-deploy menggunakan Vercel).
+- Source code terbaru telah di-merge ke branch `main`.
+- Reviewer dapat mencoba aplikasi melalui live demo atau menjalankannya secara lokal mengikuti panduan di atas.
 - Gunakan akun demo pada bagian [Akun demo](#akun-demo) untuk proses review.
 - Pastikan repository dapat diakses oleh reviewer dan jangan mengunggah file `.env`, secret, atau kredensial pribadi.
