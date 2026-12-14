@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 
 type EntityOption = { id: string; name: string; segment: string; region: string };
-type SalesOption = { id: string; name: string; email: string; image: string | null };
+type SalesOption = { id: string; name: string; email: string; phone: string | null; image: string | null };
 
 export function NewActivityForm({ entities, sales }: { entities: EntityOption[]; sales: SalesOption[] }) {
   const router = useRouter();
@@ -59,7 +59,7 @@ export function NewActivityForm({ entities, sales }: { entities: EntityOption[];
         <Label>Assign to Sales</Label>
         <Select name="assignedToId" required>
           <SelectTrigger><SelectValue placeholder="Select a Sales account" /></SelectTrigger>
-          <SelectContent>{sales.map(user => <SelectItem key={user.id} value={user.id}>{user.name} ({user.email})</SelectItem>)}</SelectContent>
+          <SelectContent>{sales.map(user => <SelectItem key={user.id} value={user.id}>{user.name} ({user.phone ?? user.email})</SelectItem>)}</SelectContent>
         </Select>
       </div>
       <div className="space-y-2">

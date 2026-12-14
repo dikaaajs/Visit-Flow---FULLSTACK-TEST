@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     ...(startDate || endDate ? { visitDate: { ...(startDate ? { gte: new Date(startDate.setHours(0,0,0,0)) } : {}), ...(endDate ? { lte: new Date(endDate.setHours(23,59,59,999)) } : {}) } } : {}),
   };
   const [data, total] = await Promise.all([
-    prisma.activity.findMany({ where, include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, image: true } }, createdBy: { select: { id: true, name: true } } }, orderBy: { visitDate: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.activity.findMany({ where, include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, phone: true, image: true } }, createdBy: { select: { id: true, name: true } } }, orderBy: { visitDate: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
     prisma.activity.count({ where }),
   ]);
   return NextResponse.json({ data, pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } });
@@ -48,6 +48,6 @@ export async function POST(request: NextRequest) {
   ]);
   if (!entity) return NextResponse.json({ message: "Entity not found or inactive" }, { status: 400 });
   if (!assignee) return NextResponse.json({ message: "Assigned user must be an active Sales account" }, { status: 400 });
-  const activity = await prisma.activity.create({ data: { entityId: entity.id, assignedToId: assignee.id, createdById: session.user.id, visitDate: parsed.data.visitDate, notes: parsed.data.notes }, include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, image: true } } } });
+  const activity = await prisma.activity.create({ data: { entityId: entity.id, assignedToId: assignee.id, createdById: session.user.id, visitDate: parsed.data.visitDate, notes: parsed.data.notes }, include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, phone: true, image: true } } } });
   return NextResponse.json({ data: activity }, { status: 201 });
 }

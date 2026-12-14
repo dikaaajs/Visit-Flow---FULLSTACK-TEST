@@ -5,11 +5,13 @@ declare module "next-auth" {
     user: {
       id: string;
       role: "ADMIN" | "MANAGER" | "SALES";
+      phone: string | null;
     } & DefaultSession["user"];
   }
 
   interface User {
     role: "ADMIN" | "MANAGER" | "SALES";
+    phone?: string | null;
   }
 }
 
@@ -18,5 +20,6 @@ declare module "next-auth/jwt" {
     userId?: string;
     role?: "ADMIN" | "MANAGER" | "SALES";
     disabled?: boolean;
+    phone?: string | null;
   }
 }

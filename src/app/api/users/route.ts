@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   if (role && !["ADMIN", "MANAGER", "SALES"].includes(role)) return NextResponse.json({ message: "Invalid role" }, { status: 400 });
   const where = { ...(role ? { role: role as "ADMIN" | "MANAGER" | "SALES" } : {}), ...(search ? { OR: [{ name: { contains: search, mode: "insensitive" as const } }, { email: { contains: search, mode: "insensitive" as const } }] } : {}) };
   const [data,total] = await Promise.all([
-    prisma.user.findMany({ where, select: { id:true,name:true,email:true,role:true,isActive:true,image:true,createdAt:true }, orderBy: { createdAt:"desc" }, skip:(page-1)*pageSize, take:pageSize }),
+    prisma.user.findMany({ where, select: { id:true,name:true,email:true,phone:true,role:true,isActive:true,image:true,createdAt:true }, orderBy: { createdAt:"desc" }, skip:(page-1)*pageSize, take:pageSize }),
     prisma.user.count({ where }),
   ]);
   return NextResponse.json({ data, pagination: { page, pageSize, total, totalPages: Math.ceil(total/pageSize) } });
@@ -33,6 +33,6 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ message: "Invalid input", errors: parsed.error.flatten() }, { status: 400 });
   const email = parsed.data.email.toLowerCase();
   if (await prisma.user.findUnique({ where: { email } })) return NextResponse.json({ message: "Email already exists" }, { status: 409 });
-  const user = await prisma.user.create({ data: { name: parsed.data.name, email, role: parsed.data.role, passwordHash: await hash(parsed.data.password, 12) }, select: { id:true,name:true,email:true,role:true,isActive:true,image:true,createdAt:true } });
+  const user = await prisma.user.create({ data: { name: parsed.data.name, email, phone: parsed.data.phone ?? null, role: parsed.data.role, passwordHash: await hash(parsed.data.password, 12) }, select: { id:true,name:true,email:true,phone:true,role:true,isActive:true,image:true,createdAt:true } });
   return NextResponse.json({ data: user }, { status: 201 });
 }

@@ -17,7 +17,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!user || !user.isActive) return null;
         const valid = await compare(parsed.data.password, user.passwordHash);
         if (!valid) return null;
-        return { id: user.id, name: user.name, email: user.email, image: user.image, role: user.role };
+        return { id: user.id, name: user.name, email: user.email, image: user.image, role: user.role, phone: user.phone };
       },
     }),
   ],
@@ -32,6 +32,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.email = currentUser.email;
           token.picture = currentUser.image;
           token.role = currentUser.role;
+          token.phone = currentUser.phone;
         }
       }
       return token;
@@ -41,6 +42,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.id = token.disabled ? "" : (token.userId as string);
         session.user.role = token.role as "ADMIN" | "MANAGER" | "SALES";
         session.user.image = token.picture as string | null;
+        session.user.phone = (token.phone as string | null | undefined) ?? null;
       }
       return session;
     },

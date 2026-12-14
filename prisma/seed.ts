@@ -6,16 +6,68 @@ const prisma = new PrismaClient();
 async function main() {
   const passwordHash = await hash("VisitFlowDemo!2026", 12);
   const users = [
-    { name: "Alya Putri", email: "admin@visitflow.demo", role: Role.ADMIN },
-    { name: "Bima Pratama", email: "manager@visitflow.demo", role: Role.MANAGER },
-    { name: "Citra Lestari", email: "sales1@visitflow.demo", role: Role.SALES },
-    { name: "Daffa Ramadhan", email: "sales2@visitflow.demo", role: Role.SALES },
-    { name: "Eka Saputra", email: "sales3@visitflow.demo", role: Role.SALES },
-    { name: "Farah Nabila", email: "sales4@visitflow.demo", role: Role.SALES },
-    { name: "Gilang Prakoso", email: "sales5@visitflow.demo", role: Role.SALES },
+    {
+      name: "Alya Putri",
+      email: "admin@visitflow.demo",
+      role: Role.ADMIN,
+      phone: "+6281234500001",
+      image: "https://i.pinimg.com/236x/1c/b9/b8/1cb9b83fcb0a701da6be485a2e369223.jpg",
+    },
+    {
+      name: "Bima Pratama",
+      email: "manager@visitflow.demo",
+      role: Role.MANAGER,
+      phone: "+6281234500002",
+      image: "https://i.pinimg.com/736x/f5/f0/d0/f5f0d002c2d91c8415f1d9fdd49272ed.jpg",
+    },
+    {
+      name: "Citra Lestari",
+      email: "sales1@visitflow.demo",
+      role: Role.SALES,
+      phone: "+6281234500003",
+      image: "https://i.pinimg.com/1200x/d5/9a/cb/d59acbded0fcf95a7d185b4b5fed8c71.jpg",
+    },
+    {
+      name: "Daffa Ramadhan",
+      email: "sales2@visitflow.demo",
+      role: Role.SALES,
+      phone: "+6281234500004",
+      image: "https://i.pinimg.com/736x/39/6a/eb/396aeb4a0027dd1e42aacbd17c7fbba5.jpg",
+    },
+    {
+      name: "Eka Saputra",
+      email: "sales3@visitflow.demo",
+      role: Role.SALES,
+      phone: "+6281234500005",
+      image: "https://i.pinimg.com/736x/c4/c0/03/c4c003506c0fb9c5b7f59cb1cbfc8a54.jpg",
+    },
+    {
+      name: "Farah Nabila",
+      email: "sales4@visitflow.demo",
+      role: Role.SALES,
+      phone: "+6281234500006",
+      image: "https://i.pinimg.com/736x/94/ca/78/94ca78b57f8e42051ed51e1faaf37b57.jpg",
+    },
+    {
+      name: "Gilang Prakoso",
+      email: "sales5@visitflow.demo",
+      role: Role.SALES,
+      phone: "+6281234500007",
+      image: "https://i.pinimg.com/736x/27/31/c2/2731c258bcd05893a49dce393453c13f.jpg",
+    },
   ];
   for (const user of users) {
-    await prisma.user.upsert({ where: { email: user.email }, update: { name: user.name, role: user.role, isActive: true }, create: { ...user, passwordHash } });
+    await prisma.user.upsert({
+      where: { email: user.email },
+      update: {
+        name: user.name,
+        role: user.role,
+        phone: user.phone,
+        image: user.image,
+        isActive: true,
+      },
+      create: { ...user, passwordHash },
+    });
   }
 
   const entities = [

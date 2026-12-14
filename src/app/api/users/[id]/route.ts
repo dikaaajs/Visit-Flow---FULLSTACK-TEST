@@ -9,6 +9,7 @@ type Context = { params: Promise<{ id: string }> };
 const adminUpdateSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   email: z.email().optional(),
+  phone: z.preprocess(value => value === "" ? null : value, z.string().trim().max(25).nullable().optional()),
   role: z.enum(["ADMIN","MANAGER","SALES"]).optional(),
   isActive: z.boolean().optional(),
 });
@@ -20,13 +21,13 @@ export async function PATCH(request: NextRequest, context: Context) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return NextResponse.json({ message: "Invalid body" }, { status: 400 });
 
-  if (id === session.user.id && ("name" in body || "email" in body) && !("role" in body) && !("isActive" in body)) {
+  if (id === session.user.id && ("name" in body || "email" in body || "phone" in body) && !("role" in body) && !("isActive" in body)) {
     const parsed = profileUpdateSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ message: "Invalid profile", errors: parsed.error.flatten() }, { status: 400 });
     const email = parsed.data.email.toLowerCase();
     const existing = await prisma.user.findFirst({ where: { email, NOT: { id } } });
     if (existing) return NextResponse.json({ message: "Email already exists" }, { status: 409 });
-    const user = await prisma.user.update({ where: { id }, data: { name: parsed.data.name, email }, select: { id:true,name:true,email:true,role:true,image:true,isActive:true } });
+    const user = await prisma.user.update({ where: { id }, data: { name: parsed.data.name, email, phone: parsed.data.phone }, select: { id:true,name:true,email:true,phone:true,role:true,image:true,isActive:true } });
     return NextResponse.json({ data: user });
   }
 
@@ -52,7 +53,7 @@ export async function PATCH(request: NextRequest, context: Context) {
   const user = await prisma.user.update({
     where: { id },
     data: { ...parsed.data, ...(email ? { email } : {}) },
-    select: { id:true,name:true,email:true,role:true,isActive:true,image:true },
+    select: { id:true,name:true,email:true,phone:true,role:true,isActive:true,image:true },
   });
   return NextResponse.json({ data: user });
 }
