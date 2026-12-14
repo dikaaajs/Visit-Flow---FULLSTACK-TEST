@@ -44,12 +44,14 @@ Prototype aplikasi web full-stack untuk merencanakan, mencatat, dan memantau akt
 - API entitas mendukung pencarian dan filter segmen serta dapat menggunakan riwayat kunjungan sebagai fallback pilihan.
 - Admin dapat menambah, mengubah, mengaktifkan, menonaktifkan, dan menghapus entitas.
 - Entitas yang masih memiliki riwayat kunjungan tidak dapat dihapus agar histori tetap terjaga; gunakan nonaktifkan.
-- Informasi nomor telepon entitas dapat digunakan untuk membuka percakapan WhatsApp.
-- Aktivitas menampilkan Sales yang ditugaskan, termasuk foto profil jika tersedia.
+- Nomor telepon/WhatsApp disimpan pada akun User, bukan pada Entity.
+- Admin dapat mengisi nomor telepon saat membuat akun; setiap pengguna juga dapat memperbaruinya melalui halaman profil.
+- Aktivitas menampilkan Sales yang ditugaskan, termasuk foto profil dan nomor kontak jika tersedia.
+- Tombol WhatsApp dan Call pada aktivitas menghubungi User yang ditugaskan, bukan kontak Entity.
 
 ### Profil dan pengguna
 - Admin dapat mengelola akun, role, dan status aktif pengguna.
-- Pengguna dapat memperbarui profil, mengganti password, dan mengunggah foto profil.
+- Pengguna dapat memperbarui profil (nama, email, dan nomor telepon), mengganti password, dan mengunggah foto profil.
 - Upload foto profil menggunakan Supabase Storage.
 
 ## Teknologi dan alasan pemilihan
@@ -171,7 +173,7 @@ npx prisma generate
 npx prisma migrate deploy
 ```
 
-Perintah ini menerapkan seluruh migrasi yang tersedia di folder `prisma/migrations` ke database.
+Perintah ini menerapkan seluruh migrasi yang tersedia di folder `prisma/migrations` ke database. Migrasi `20261214010000_move_contact_phone_to_user` menambahkan `User.phone` dan menghapus field kontak telepon yang sebelumnya keliru ditempatkan pada `Entity`. Nomor telepon lama yang pernah diisi pada Entity tidak dapat dipetakan otomatis ke User tertentu, sehingga perlu diisi ulang pada akun User yang sesuai.
 
 ### 6. Isi database dengan data demo
 
@@ -318,7 +320,7 @@ Content-Type: application/json
 | PATCH | `/api/users/:id/password` | Mengubah password sendiri. |
 | GET | `/api/dashboard/summary` | Mengambil data ringkasan dashboard. |
 
-Selain health check dan endpoint autentikasi Auth.js, endpoint API memerlukan sesi pengguna yang aktif. Detail payload dan validasi mengikuti implementasi route handler pada source code.
+Nomor telepon dikirim sebagai field `phone` saat membuat akun (`POST /api/users`) atau memperbarui profil/akun (`PATCH /api/users/:id`). Data aktivitas menyertakan `assignedTo.phone` agar UI dapat menyediakan tautan `https://wa.me/` dan `tel:`. Selain health check dan endpoint autentikasi Auth.js, endpoint API memerlukan sesi pengguna yang aktif. Detail payload dan validasi mengikuti implementasi route handler pada source code.
 
 ## Pengujian
 
@@ -354,8 +356,10 @@ GitHub Actions pada repository juga menjalankan pemeriksaan kualitas tersebut, t
 10. Uji tambah, ubah, nonaktifkan, dan hapus entitas menggunakan akun Admin.
 11. Pastikan entitas yang memiliki riwayat aktivitas tidak dapat dihapus.
 12. Uji edit dan hapus aktivitas sesuai role.
-13. Uji shortcut WhatsApp jika entitas memiliki nomor telepon.
-14. Uji pembaruan profil, password, dan upload foto profil.
+13. Buat atau perbarui akun Sales dengan nomor telepon, lalu pastikan nomor tersebut tampil pada aktivitas yang ditugaskan kepada Sales itu.
+14. Uji tombol WhatsApp dan Call pada aktivitas; pastikan keduanya mengarah ke nomor User yang ditugaskan.
+15. Pastikan form dan daftar Entity tidak lagi meminta atau menampilkan nomor telepon.
+16. Uji pembaruan profil termasuk nomor telepon, password, dan upload foto profil.
 
 ## Struktur proyek
 
