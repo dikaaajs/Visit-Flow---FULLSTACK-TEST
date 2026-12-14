@@ -1,6 +1,6 @@
 # Visit Flow
 
-Prototype aplikasi web full-stack untuk merencanakan, mencatat, dan memantau aktivitas kunjungan tim lapangan. Proyek ini dibuat untuk memenuhi **Tes Rekrutmen Software Developer – Prototype Manajemen Kunjungan**.
+Visit Flow adalah aplikasi yang saya buat untuk membantu tim lapangan mengatur rencana kunjungan, mencatat hasil kunjungan, dan melihat aktivitas setiap Sales. Proyek ini saya kerjakan sebagai bagian dari tes rekrutmen Software Developer.
 
 > Seluruh nama pengguna, entitas, dan aktivitas pada aplikasi merupakan data fiktif untuk kebutuhan demonstrasi. Proyek ini tidak menggunakan kode, data, desain, API, kredensial, maupun resource internal MabelHub.
 
@@ -27,7 +27,7 @@ Prototype aplikasi web full-stack untuk merencanakan, mencatat, dan memantau akt
 - **Deployment:** Aplikasi telah di-deploy menggunakan [Vercel](https://vercel.com/).
 - **Source Code:** Perubahan terbaru telah di-merge ke branch `main`.
 
-Reviewer dapat mencoba aplikasi melalui live demo di atas. Untuk menjalankan aplikasi secara lokal, ikuti panduan instalasi dan konfigurasi pada README ini.
+Untuk mencoba aplikasinya, bisa langsung buka link demo. Kalau ingin menjalankannya di komputer sendiri, ikuti langkah instalasi di bawah.
 
 ## Fitur
 
@@ -85,7 +85,7 @@ Reviewer dapat mencoba aplikasi melalui live demo di atas. Untuk menjalankan apl
 | React Hook Form | Mengelola state dan validasi form di sisi frontend. |
 | Vitest | Menjalankan unit test untuk aturan bisnis dan fungsi yang diuji. |
 
-Frontend dan backend berada dalam satu proyek Next.js. Data utama tidak disimpan sebagai state permanen di browser; halaman mengambil dan mengubah data melalui API server yang terhubung ke PostgreSQL.
+Saya menggunakan Next.js untuk frontend sekaligus backend API. Data aplikasi disimpan di PostgreSQL, sedangkan halaman mengambil atau mengubah data melalui API.
 
 ## Persyaratan
 
@@ -436,45 +436,21 @@ Gambaran folder utama:
 - **Belum untuk produksi:** sebelum digunakan secara nyata, lakukan audit keamanan, rotasi kredensial demo, evaluasi kebijakan akses Storage, backup database, dan pengujian beban.
 - **Batasan fitur:** belum tersedia alur reset password melalui email, registrasi publik, integrasi CRM eksternal, notifikasi email, atau integrasi peta.
 
-## Kontribusi dan proses pengembangan
+## Proses pengerjaan
 
-Proyek ini dikerjakan dengan pendekatan **AI-assisted software development**. AI dimanfaatkan secara aktif untuk mempercepat proses analisis, eksplorasi solusi, implementasi, dan debugging. Namun, arah pengembangan, prioritas fitur, keputusan teknis, integrasi, serta verifikasi hasil tetap dikendalikan oleh developer.
+Saya mulai dengan membaca kebutuhan tes, lalu membagi pekerjaan menjadi beberapa bagian: autentikasi dan role pengguna, data entitas, rencana kunjungan, dashboard, serta pengujian. Setelah fitur utama berjalan, saya lanjut memperbaiki tampilan, validasi input, dan beberapa kasus yang ditemukan saat dicoba.
 
-### Kontribusi utama
+Saya juga menggunakan AI sebagai alat bantu selama pengerjaan, terutama untuk mencari referensi pendekatan, memahami error, mengecek kemungkinan masalah pada kode, dan membantu menyusun beberapa bagian implementasi. Saya tetap meninjau dan menyesuaikan hasilnya dengan struktur proyek, lalu mengecek kembali perubahan melalui typecheck, lint, test, dan build.
 
-- **Requirement analysis:** menerjemahkan kebutuhan tes menjadi alur kerja, fitur, aturan bisnis, dan kriteria penerimaan yang lebih terstruktur.
-- **Full-stack implementation:** mengembangkan alur frontend dan backend dalam Next.js, termasuk halaman dashboard, komponen interaktif, Route Handler API, validasi request, serta integrasi database.
-- **Database & data integrity:** merancang relasi Prisma, mengelola migrasi, seed data, dan memperbaiki penempatan field agar sesuai dengan kepemilikan data. Contohnya, nomor telepon ditempatkan pada akun User karena kontak yang ditampilkan adalah Sales yang ditugaskan.
-- **Authentication & authorization:** menerapkan autentikasi, role `ADMIN`/`MANAGER`/`SALES`, dan pemeriksaan izin di sisi server.
-- **UI/UX implementation:** membangun dan menyesuaikan komponen menggunakan shadcn/ui melalui CLI dengan preset proyek, serta memanfaatkan Animate UI/Motion dan Sonner untuk interaksi, transisi, dan feedback. Tampilan juga disesuaikan untuk berbagai ukuran layar.
-- **Quality assurance:** menjalankan typecheck, lint, unit test, Prisma validation/generation, production build, serta pengujian alur berdasarkan role.
-- **Engineering workflow:** mengelola perubahan secara bertahap menggunakan branch, commit, Pull Request, dan GitHub Actions untuk membantu menjaga kualitas setiap iterasi.
+Beberapa keputusan yang saya ambil selama pengerjaan antara lain:
 
-## Penggunaan AI
+- Menggunakan Next.js agar halaman frontend dan API bisa berada dalam satu proyek.
+- Menggunakan PostgreSQL dan Prisma untuk menyimpan data serta mengatur relasi antar tabel.
+- Memeriksa role dan kepemilikan aktivitas di server, bukan hanya menyembunyikan tombol di frontend.
+- Menyimpan nomor telepon pada akun User karena nomor yang ditampilkan pada aktivitas adalah nomor Sales yang ditugaskan.
+- Menolak penghapusan entitas yang masih memiliki riwayat kunjungan agar data sebelumnya tetap tersimpan.
 
-AI digunakan secara intensif sebagai rekan bantu teknis selama pengembangan, bukan hanya untuk menghasilkan potongan kode. Pemanfaatannya mencakup:
-
-- **Analisis requirement:** memecah instruksi menjadi fitur, alur pengguna, aturan bisnis, dan acceptance criteria.
-- **Perancangan teknis:** mengeksplorasi struktur aplikasi, relasi database, kontrak API, validasi, autentikasi, dan pembagian tanggung jawab frontend/backend.
-- **Implementasi:** membantu membuat dan menyempurnakan komponen React, halaman Next.js, Route Handler, query Prisma, migrasi database, unit test, serta dokumentasi.
-- **UI development:** membantu penggunaan dan penyesuaian komponen shadcn/ui melalui CLI, termasuk penerapan preset, responsive layout, animasi, dan notifikasi.
-- **Debugging:** menganalisis error dari TypeScript, Prisma, API, build, dan runtime dengan konteks kode terkait, lalu menguji perbaikannya secara iteratif.
-- **Code review & refinement:** mengevaluasi alternatif solusi, potensi edge case, konsistensi data, akses berdasarkan role, dan dampak perubahan terhadap fitur lain.
-
-### Workflow AI-assisted
-
-1. Memberikan konteks requirement, struktur proyek, dan hasil yang diharapkan.
-2. Meminta AI menganalisis masalah serta mengusulkan beberapa pendekatan teknis.
-3. Mengimplementasikan perubahan secara bertahap agar ruang lingkup dan dampaknya mudah diperiksa.
-4. Meninjau diff dan menyesuaikan output AI dengan pola serta kebutuhan proyek.
-5. Menjalankan typecheck, lint, unit test, Prisma checks, dan production build.
-6. Menguji alur aplikasi, memperbaiki temuan, lalu menyimpan perubahan melalui commit dan Pull Request.
-
-### Tanggung jawab developer
-
-AI berkontribusi besar dalam mempercepat penulisan kode dan eksplorasi solusi. Meski demikian, output AI tidak langsung dianggap benar atau diterapkan tanpa pemeriksaan. Developer tetap bertanggung jawab atas pemahaman requirement, arahan teknis, keputusan arsitektur, integrasi, pemeriksaan keamanan dan data, pengujian, serta keputusan akhir atas setiap perubahan.
-
-Pendekatan ini menjadikan AI sebagai **productivity multiplier**: membantu mempercepat pekerjaan repetitif dan memperluas eksplorasi teknis, sementara kualitas dan keputusan engineering tetap menjadi tanggung jawab developer.
+AI membantu proses pengerjaan, tetapi saya tetap bertanggung jawab untuk menentukan fitur yang dibuat, menggabungkan perubahan, dan memastikan aplikasi berjalan sesuai kebutuhan.
 
 
 ## Informasi Pengumpulan
@@ -482,6 +458,6 @@ Pendekatan ini menjadikan AI sebagai **productivity multiplier**: membantu mempe
 - Repository: https://github.com/dikaaajs/Visit-Flow-FULLSTACK-TEST
 - Live Demo: https://visit-flow-dika.vercel.app/ (di-deploy menggunakan Vercel).
 - Source code terbaru telah di-merge ke branch `main`.
-- Reviewer dapat mencoba aplikasi melalui live demo atau menjalankannya secara lokal mengikuti panduan di atas.
+- Silakan coba aplikasi melalui live demo atau jalankan sendiri dengan mengikuti panduan di atas.
 - Gunakan akun demo pada bagian [Akun demo](#akun-demo) untuk proses review.
 - Pastikan repository dapat diakses oleh reviewer dan jangan mengunggah file `.env`, secret, atau kredensial pribadi.
