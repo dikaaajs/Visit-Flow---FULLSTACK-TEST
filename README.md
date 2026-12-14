@@ -336,7 +336,34 @@ Nomor telepon dikirim sebagai field `phone` saat membuat akun (`POST /api/users`
 
 ## Pengujian
 
-Jalankan semua pemeriksaan berikut sebelum mengumpulkan hasil:
+Proyek ini memiliki unit test otomatis untuk menguji aturan hak akses berdasarkan role pengguna. Pengujian ditulis menggunakan **Vitest** dan berada di `src/lib/permissions.test.ts`.
+
+Jalankan seluruh unit test dengan:
+
+```bash
+npm test
+```
+
+Atau gunakan mode watch saat mengembangkan:
+
+```bash
+npm run test:watch
+```
+
+### Cakupan unit test
+
+| Aturan bisnis | Skenario yang diuji |
+| --- | --- |
+| Pengelolaan pengguna | ADMIN diizinkan; MANAGER dan SALES ditolak. |
+| Pengelolaan aktivitas | ADMIN dan MANAGER diizinkan; SALES ditolak. |
+| Melihat aktivitas | ADMIN/MANAGER dapat melihat aktivitas lintas pengguna; SALES hanya aktivitas yang ditugaskan kepadanya. |
+| Memperbarui aktivitas | ADMIN/MANAGER dapat memperbarui aktivitas; SALES hanya aktivitas miliknya sendiri. |
+
+Test tersebut menguji fungsi permission secara langsung tanpa mengakses database. Ini merupakan **unit test aturan bisnis**, bukan pengujian HTTP endpoint secara end-to-end.
+
+### Pemeriksaan kualitas sebelum pengumpulan
+
+Jalankan semua pemeriksaan berikut:
 
 ```bash
 npm run typecheck
@@ -349,7 +376,7 @@ Keterangan:
 
 - **Typecheck** memeriksa kesalahan tipe TypeScript.
 - **Lint** memeriksa konsistensi dan potensi masalah pada kode.
-- **Unit test** dijalankan menggunakan Vitest.
+- **Unit test** memverifikasi aturan hak akses secara otomatis menggunakan Vitest.
 - **Build** memastikan aplikasi dapat dikompilasi untuk production.
 
 GitHub Actions pada repository juga menjalankan pemeriksaan kualitas tersebut, termasuk validasi dan generate Prisma.
