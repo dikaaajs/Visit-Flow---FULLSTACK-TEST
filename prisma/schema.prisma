@@ -32,16 +32,16 @@ enum ActivityStatus {
 }
 
 model User {
-  id            String     @id @default(cuid())
-  name          String
-  email         String     @unique
-  passwordHash  String
-  role          Role       @default(SALES)
-  isActive      Boolean    @default(true)
-  image         String?
-  imagePath     String?
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  id             String     @id @default(cuid())
+  name           String
+  email          String     @unique
+  passwordHash   String
+  role           Role       @default(SALES)
+  isActive       Boolean    @default(true)
+  image          String?
+  imagePath      String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
   assignedVisits Activity[] @relation("AssignedSales")
   createdVisits  Activity[] @relation("CreatedBy")
 
@@ -49,18 +49,19 @@ model User {
 }
 
 model Entity {
-  id          String       @id @default(cuid())
-  name        String
-  type        EntityType
-  segment     Segment
-  region      String
-  address     String?
-  contactName String?
+  id           String       @id @default(cuid())
+  name         String
+  type         EntityType
+  segment      Segment
+  region       String
+  address      String?
+  contactName  String?
   contactEmail String?
-  isActive    Boolean      @default(true)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  activities  Activity[]
+  contactPhone String?
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  activities   Activity[]
 
   @@index([name])
   @@index([segment, isActive])

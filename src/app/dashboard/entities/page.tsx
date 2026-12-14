@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function EntitiesPage() {
   const session = await auth();
   if (!session?.user || !session.user.id) redirect("/login");
-  const entities = await prisma.entity.findMany({ orderBy: [{ isActive: "desc" }, { name: "asc" }], select: { id: true, name: true, type: true, segment: true, region: true, address: true, isActive: true } });
+  const entities = await prisma.entity.findMany({ orderBy: [{ isActive: "desc" }, { name: "asc" }], select: { id: true, name: true, type: true, segment: true, region: true, address: true, contactPhone: true, isActive: true } });
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       <header>
