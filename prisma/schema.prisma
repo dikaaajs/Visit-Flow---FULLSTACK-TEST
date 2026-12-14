@@ -41,7 +41,6 @@ model User {
   image          String?
   imagePath      String?
   phone          String?
-  phone          String?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
   assignedVisits Activity[] @relation("AssignedSales")
