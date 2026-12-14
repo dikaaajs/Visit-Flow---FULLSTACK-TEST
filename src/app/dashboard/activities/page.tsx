@@ -14,7 +14,7 @@ export default async function ActivitiesPage() {
   const [activities, total, salesUsers, entities] = await Promise.all([
     prisma.activity.findMany({ where, include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, phone: true, image: true } } }, orderBy: { visitDate: "desc" }, take: 10 }),
     prisma.activity.count({ where }),
-    session.user.role === "SALES" ? Promise.resolve([]) : prisma.user.findMany({ where: { role: "SALES", isActive: true }, select: { id: true, name: true, email: true, image: true }, orderBy: { name: "asc" } }),
+    session.user.role === "SALES" ? Promise.resolve([]) : prisma.user.findMany({ where: { role: "SALES", isActive: true }, select: { id: true, name: true, email: true, phone: true, image: true }, orderBy: { name: "asc" } }),
     session.user.role === "SALES" ? Promise.resolve([]) : prisma.entity.findMany({ where: { isActive: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
   const initial = activities.map(item => ({
