@@ -217,15 +217,17 @@ Gunakan password berikut untuk seluruh akun demo:
 VisitFlowDemo!2026
 ```
 
-| Role | Email | Nama |
-| --- | --- | --- |
-| Admin | `admin@visitflow.demo` | Alya Putri |
-| Manager | `manager@visitflow.demo` | Bima Pratama |
-| Sales | `sales1@visitflow.demo` | Citra Lestari |
-| Sales | `sales2@visitflow.demo` | Daffa Ramadhan |
-| Sales | `sales3@visitflow.demo` | Eka Saputra |
-| Sales | `sales4@visitflow.demo` | Farah Nabila |
-| Sales | `sales5@visitflow.demo` | Gilang Prakoso |
+| Role | Email | Nama | Nomor demo |
+| --- | --- | --- | --- |
+| Admin | `admin@visitflow.demo` | Alya Putri | `+6281234500001` |
+| Manager | `manager@visitflow.demo` | Bima Pratama | `+6281234500002` |
+| Sales | `sales1@visitflow.demo` | Citra Lestari | `+6281234500003` |
+| Sales | `sales2@visitflow.demo` | Daffa Ramadhan | `+6281234500004` |
+| Sales | `sales3@visitflow.demo` | Eka Saputra | `+6281234500005` |
+| Sales | `sales4@visitflow.demo` | Farah Nabila | `+6281234500006` |
+| Sales | `sales5@visitflow.demo` | Gilang Prakoso | `+6281234500007` |
+
+Seed juga mengisi foto profil dari URL eksternal yang disediakan dan nomor telepon dummy untuk setiap akun. Nomor tersebut hanya data demonstrasi, bukan nomor kontak sungguhan. Menjalankan ulang `npm run db:seed` akan memperbarui foto profil dan nomor demo pada akun-akun tersebut.
 
 Akun tersebut hanya untuk pengujian lokal. Jangan menggunakan password demo untuk lingkungan produksi.
 
