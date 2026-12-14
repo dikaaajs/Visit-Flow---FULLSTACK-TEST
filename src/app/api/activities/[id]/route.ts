@@ -45,7 +45,7 @@ export async function PATCH(request: NextRequest, context: Context) {
       ...(parsed.data.entityId ? { entityId: parsed.data.entityId } : {}),
       ...(parsed.data.visitDate ? { visitDate: parsed.data.visitDate } : {}),
     },
-    include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, image: true } } },
+    include: { entity: true, assignedTo: { select: { id: true, name: true, email: true, phone: true, image: true } } },
   });
   return NextResponse.json({ data: updated });
 }
