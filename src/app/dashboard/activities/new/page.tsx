@@ -11,7 +11,7 @@ export default async function NewActivityPage() {
   if (!session?.user || !session.user.id || session.user.role === "SALES") redirect("/dashboard/activities");
   const [entities, sales] = await Promise.all([
     prisma.entity.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, segment: true, region: true } }),
-    prisma.user.findMany({ where: { isActive: true, role: "SALES" }, orderBy: { name: "asc" }, select: { id: true, name: true, email: true, image: true } }),
+    prisma.user.findMany({ where: { isActive: true, role: "SALES" }, orderBy: { name: "asc" }, select: { id: true, name: true, email: true, phone: true, image: true } }),
   ]);
   return (
     <div className="mx-auto max-w-3xl space-y-6">
